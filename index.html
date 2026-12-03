@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>LSC • Ankieta Mechaników | Oslo RP</title>
+
+    <meta property="og:title" content="LSC • Ankieta Mechaników">
+    <meta property="og:description" content="Zgłoszenia, pomysły i propozycje mechaników Los Santos Customs dla zarządu.">
+    <meta property="og:image" content="https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png">
+    <meta name="theme-color" content="#070a12">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        rp: {
+                            950: '#070a12',
+                            900: '#0d1322',
+                            850: '#131c31',
+                            800: '#1a2642',
+                            border: '#27385c'
+                        },
+                        discord: {
+                            DEFAULT: '#5865F2',
+                            hover: '#4752C4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070a12;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+                radial-gradient(circle at 85% 25%, rgba(225, 29, 72, 0.10), transparent 45%),
+                linear-gradient(180deg, #070a12 0%, #0b101d 100%);
+            overflow-x: hidden;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .holiday-wire {
+            position: relative;
+            width: 100%;
+            height: 26px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            background: #05070d;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            z-index: 60;
+        }
+
+        .bulb {
+            position: relative;
+            width: 9px;
+            height: 14px;
+            border-radius: 50%;
+            margin-top: 6px;
+            animation: pulseGlow 3s infinite ease-in-out alternate;
+        }
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 2px;
+            width: 5px;
+            height: 4px;
+            background: #334155;
+            border-radius: 1px;
+        }
+        .b-gold { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.6); animation-delay: 0s; }
+        .b-red { background: #f43f5e; box-shadow: 0 0 6px rgba(244, 63, 94, 0.6); animation-delay: 0.75s; }
+        .b-green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.6); animation-delay: 1.5s; }
+        .b-ice { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.6); animation-delay: 2.25s; }
+
+        @keyframes pulseGlow {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Pełne, nie-szklane okienka */
+        .rp-box {
+            background-color: #0d1322;
+            border: 1px solid #27385c;
+            box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Efekt glass tylko po najechaniu na elementy */
+        .hover-glass {
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+        }
+        .hover-glass::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        .hover-glass:hover {
+            border-color: rgba(255, 255, 255, 0.34);
+            box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .hover-glass:hover::after {
+            opacity: 1;
+        }
+
+        .slant-title {
+            font-style: italic;
+            letter-spacing: 0.03em;
+        }
+
+        .wrap-any {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .fade-in { animation: fadeIn 0.18s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- ŚNIEG -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- LAMPKI ŚWIĄTECZNE -->
+    <div id="lights-strip" class="holiday-wire" aria-hidden="true"></div>
+
+    <!-- NAGŁÓWEK -->
+    <header class="sticky top-0 z-50 bg-rp-950 border-b border-rp-border">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <img src="https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="LSC" class="w-11 h-11 rounded-xl object-cover border border-amber-400/50 bg-rp-900 flex-shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">LOS SANTOS CUSTOMS</span>
+                        <span class="hidden sm:inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">❄️ ZIMA</span>
+                    </div>
+                    <p class="text-xs text-slate-400 truncate">Ankieta dla mechaników LSC</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <a href="zarzad.html" class="hover-glass px-3.5 py-2 rounded-xl bg-rp-850 border border-rp-border text-xs font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-crown text-amber-400"></i>
+                    <span>Panel Zarządu</span>
+                </a>
+
+                <div id="header-worker" class="hidden items-center gap-2.5 bg-rp-850 border border-rp-border pl-2 pr-3 py-1 rounded-xl">
+                    <img id="nav-avatar" src="" alt="" class="w-8 h-8 rounded-lg object-cover border border-white/15">
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1">
+                            <span id="nav-badge" class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">[00]</span>
+                            <span id="nav-name" class="text-xs font-semibold text-white truncate max-w-[120px]">Mechanik</span>
+                        </div>
+                        <button type="button" onclick="logoutDiscord()" class="text-[10px] text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                            Wyloguj
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- GŁÓWNA TREŚĆ -->
+    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full min-w-0">
+
+        <!-- LOGOWANIE -->
+        <section id="auth-screen" class="fade-in max-w-lg mx-auto my-10">
+            <div class="rp-box rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-3xl mx-auto mb-5">
+                    <i class="fa-brands fa-discord"></i>
+                </div>
+                <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase mb-2">
+                    Ankieta Mechaników LSC
+                </h1>
+                <p class="text-sm text-slate-300 mb-6">
+                    Zaloguj się przez Discorda, żeby napisać co zmienić, co dodać i co poprawić na Discordzie LSC.
+                </p>
+
+                <div id="auth-error" class="hidden mb-5 bg-rose-950/80 border border-rose-500/40 rounded-xl p-3.5 text-left text-xs text-rose-200">
+                    <strong class="block text-rose-300 mb-0.5">Błąd logowania</strong>
+                    <span id="auth-error-msg"></span>
+                </div>
+
+                <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300">
+                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie konta na Discordzie LSC...
+                </div>
+
+                <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-3.5 px-5 rounded-xl bg-discord text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i class="fa-brands fa-discord text-lg"></i>
+                    <span>Zaloguj przez Discord</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- PANEL ROBOCZY MECHANIKA -->
+        <div id="workspace-screen" class="hidden fade-in space-y-5 min-w-0">
+
+            <!-- Pasek mechanika + podgląd wysłanych -->
+            <div class="rp-box rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-rose-600/25 border border-rose-500/40 flex items-center justify-center font-mono font-bold text-sm text-rose-200 flex-shrink-0">
+                        <span id="card-badge">#00</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div id="card-fullname" class="font-display slant-title font-bold text-lg text-white uppercase truncate">Imię Nazwisko</div>
+                        <div class="text-xs text-slate-400">Mechanik LSC • pełna ankieta na jednej stronie</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button type="button" id="tab-btn-form" onclick="switchTab('form')" class="hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rose-600 text-white cursor-pointer">
+                        <i class="fa-solid fa-pen mr-1.5"></i> Ankieta
+                    </button>
+                    <button type="button" id="tab-btn-mine" onclick="switchTab('mine')" class="hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rp-850 text-slate-200 border border-rp-border cursor-pointer">
+                        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Wysłane (<span id="my-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Potwierdzenie wysłania -->
+            <div id="toast-box" class="hidden rp-box border-emerald-500/50 bg-emerald-950 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-xs sm:text-sm text-emerald-200">
+                    <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                    <span>Wysłano do zarządu.</span>
+                </div>
+                <button type="button" onclick="document.getElementById('toast-box').classList.add('hidden')" class="hover-glass px-2.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- CAŁA ANKIETA NA JEDNEJ STRONIE + DISCORD LSC NA SAMYM DOLE -->
+            <form id="view-form" onsubmit="submitSurvey(event)" class="rp-box rounded-2xl p-6 sm:p-7 space-y-7 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
+                    <div>
+                        <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
+                            Co byś zmienił albo dodał w LSC?
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                            Wypisz swoje punkty, rozwiń temat i na samym dole dopisz propozycje na Discord LSC.
+                        </p>
+                    </div>
+                    <button type="button" onclick="addIdeaRow()" class="hover-glass px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Dodaj punkt
+                    </button>
+                </div>
+
+                <!-- Punkty -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+                        Twoje punkty
+                    </label>
+                    <div id="ideas-container" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Duże pole do wypisania -->
+                <div class="space-y-2">
+                    <label for="input-vision" class="block text-xs font-bold uppercase tracking-wider text-sky-300">
+                        Wypisz się szerzej — co myślisz i co warto ogarnąć? *
+                    </label>
+                    <textarea id="input-vision" rows="7" required minlength="4" placeholder="Masz tu sporo miejsca — napisz na luzie, co ma się zmienić, jak to widzisz na co dzień i co jest najważniejsze..." class="w-full bg-rp-950 border border-rp-border rounded-xl p-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition resize-y leading-relaxed wrap-any"></textarea>
+                </div>
+
+                <!-- SEKCJA NA SAMYM DOLE: PROPOZYCJE DO DISCORD LSC -->
+                <div class="bg-rp-950 border border-indigo-400/35 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-rp-border pb-3">
+                        <div class="flex items-center gap-2 text-indigo-300 font-display slant-title font-bold text-lg uppercase">
+                            <i class="fa-brands fa-discord text-xl"></i>
+                            <span>Discord LSC — co byś wprowadził lub zmienił?</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Kanały, rangi, ogłoszenia, porządek, boty albo cokolwiek innego na serwerze Discord LSC.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="input-discord-add" class="block text-xs font-bold uppercase tracking-wider text-indigo-300">
+                            Co nowego wprowadzić na Discordzie LSC?
+                        </label>
+                        <textarea id="input-discord-add" rows="4" placeholder="Np. nowe kanały, role, lepsze ogłoszenia, poradniki albo inne rzeczy na Discordzie..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400 transition resize-y leading-relaxed wrap-any"></textarea>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="input-discord-change" class="block text-xs font-bold uppercase tracking-wider text-rose-300">
+                            Co zmienić lub poprawić na obecnym Discordzie LSC?
+                        </label>
+                        <textarea id="input-discord-change" rows="4" placeholder="Np. co jest nieczytelne, zbędne albo działa słabo na serwerze Discord..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 transition resize-y leading-relaxed wrap-any"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-submit" class="hover-glass w-full py-4 px-6 rounded-xl bg-rose-600 text-white font-display slant-title font-bold text-base uppercase tracking-wider cursor-pointer flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Wyślij do zarządu</span>
+                </button>
+            </form>
+
+            <!-- WYSŁANE -->
+            <div id="view-mine" class="hidden space-y-4 min-w-0">
+                <div id="my-surveys-list" class="space-y-4"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- STOPKA -->
+    <footer class="relative z-10 border-t border-rp-border bg-rp-950 py-5 mt-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • OSLO RP</span>
+            <span>❄️ Strefa mechaników LSC</span>
+        </div>
+    </footer>
+
+    <script>
+        const DISCORD_CLIENT_ID = '1529307786670768330';
+        const DISCORD_GUILD_ID = '1100715662583803916';
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
+
+        let ideaRows = [''];
+        let workerSession = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initLights();
+            initSnow();
+            renderIdeaRows();
+            verifyDiscordSession();
+        });
+
+        function initLights() {
+            const bar = document.getElementById('lights-strip');
+            const palette = ['b-gold', 'b-red', 'b-green', 'b-ice'];
+            const count = Math.max(12, Math.min(28, Math.floor(window.innerWidth / 64)));
+            bar.innerHTML = Array.from({ length: count }, (_, i) =>
+                `<span class="bulb ${palette[i % palette.length]}"></span>`
+            ).join('');
+        }
+
+        function initSnow() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d', { alpha: true });
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }, { passive: true });
+
+            const flakes = Array.from({ length: 22 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.8 + 0.7,
+                speed: Math.random() * 0.55 + 0.25,
+                drift: (Math.random() - 0.5) * 0.25
+            }));
+
+            let lastTime = 0;
+            function loop(now) {
+                if (now - lastTime >= 33) {
+                    lastTime = now;
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+                    ctx.beginPath();
+                    for (const f of flakes) {
+                        ctx.moveTo(f.x, f.y);
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+
+                    for (const f of flakes) {
+                        f.y += f.speed;
+                        f.x += f.drift;
+                        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+                        if (f.x > w) f.x = 0;
+                        if (f.x < 0) f.x = w;
+                    }
+                }
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function renderIdeaRows() {
+            const box = document.getElementById('ideas-container');
+            box.innerHTML = ideaRows.map((val, idx) => `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-10 rounded-xl bg-rp-950 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0">${idx + 1}.</span>
+                    <input type="text" value="${escapeHtml(val)}" oninput="ideaRows[${idx}] = this.value" placeholder="Wpisz punkt..." class="w-full min-w-0 bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+                    ${ideaRows.length > 1 ? `
+                        <button type="button" onclick="removeIdeaRow(${idx})" class="hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function addIdeaRow() {
+            ideaRows.push('');
+            renderIdeaRows();
+            const inputs = document.querySelectorAll('#ideas-container input');
+            if (inputs.length) inputs[inputs.length - 1].focus();
+        }
+
+        function removeIdeaRow(idx) {
+            ideaRows.splice(idx, 1);
+            renderIdeaRows();
+        }
+
+        function parseNick(rawNick) {
+            const str = (rawNick || '').trim();
+            const m1 = str.match(/^\[([^\]]+)\]\s*(.+)$/);
+            if (m1) return { badge: m1[1].trim(), fullName: m1[2].trim() };
+            const m2 = str.match(/^(\d{1,3})\s*[\|\-\.]\s*(.+)$/);
+            if (m2) return { badge: m2[1].trim(), fullName: m2[2].trim() };
+            return { badge: 'MECH', fullName: str || 'Mechanik LSC' };
+        }
+
+        function startDiscordAuth() {
+            const scopes = encodeURIComponent('identify guilds.members.read');
+            const redir = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
+        }
+
+        function logoutDiscord() {
+            sessionStorage.removeItem('lsc_oauth_token');
+            window.location.href = REDIRECT_URI;
+        }
+
+        async function verifyDiscordSession() {
+            const hash = new URLSearchParams(window.location.hash.substring(1));
+            const hashToken = hash.get('access_token');
+            if (hashToken) {
+                sessionStorage.setItem('lsc_oauth_token', hashToken);
+                window.history.replaceState(null, null, window.location.pathname);
+            }
+
+            const token = sessionStorage.getItem('lsc_oauth_token');
+            if (!token) {
+                showLoginGate();
+                return;
+            }
+
+            document.getElementById('btn-discord-auth').classList.add('hidden');
+            document.getElementById('auth-spinner').classList.remove('hidden');
+            document.getElementById('auth-error').classList.add('hidden');
+
+            try {
+                const uRes = await fetch('https://discord.com/api/users/@me', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+                const uData = await uRes.json();
+
+                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (mRes.status === 404) throw new Error('Konto nie należy do serwera Discord LSC.');
+                if (!mRes.ok) throw new Error('Nie udało się sprawdzić członkostwa na serwerze LSC.');
+
+                const mData = await mRes.json();
+                const rawNick = mData.nick || uData.global_name || uData.username;
+                const parsed = parseNick(rawNick);
+
+                const avatar = mData.avatar
+                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
+                    : uData.avatar
+                        ? `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`
+                        : 'https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png';
+
+                workerSession = {
+                    id: uData.id,
+                    username: uData.username,
+                    avatar,
+                    badge: parsed.badge,
+                    fullName: parsed.fullName
+                };
+
+                bootWorkspace();
+            } catch (err) {
+                sessionStorage.removeItem('lsc_oauth_token');
+                showLoginGate(err.message);
+            }
+        }
+
+        function showLoginGate(msg = '') {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('workspace-screen').classList.add('hidden');
+            document.getElementById('auth-spinner').classList.add('hidden');
+            document.getElementById('btn-discord-auth').classList.remove('hidden');
+            if (msg) {
+                document.getElementById('auth-error-msg').textContent = msg;
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        }
+
+        function bootWorkspace() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('workspace-screen').classList.remove('hidden');
+
+            const navW = document.getElementById('header-worker');
+            navW.classList.remove('hidden');
+            navW.classList.add('flex');
+
+            document.getElementById('nav-avatar').src = workerSession.avatar;
+            document.getElementById('nav-badge').textContent = `[${workerSession.badge}]`;
+            document.getElementById('nav-name').textContent = workerSession.fullName;
+            document.getElementById('card-badge').textContent = `#${workerSession.badge}`;
+            document.getElementById('card-fullname').textContent = workerSession.fullName;
+
+            loadMySurveys();
+        }
+
+        function switchTab(tab) {
+            const vForm = document.getElementById('view-form');
+            const vMine = document.getElementById('view-mine');
+            const bForm = document.getElementById('tab-btn-form');
+            const bMine = document.getElementById('tab-btn-mine');
+
+            if (tab === 'mine') {
+                vForm.classList.add('hidden');
+                vMine.classList.remove('hidden');
+                bMine.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rose-600 text-white cursor-pointer';
+                bForm.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rp-850 text-slate-200 border border-rp-border cursor-pointer';
+                loadMySurveys();
+            } else {
+                vForm.classList.remove('hidden');
+                vMine.classList.add('hidden');
+                bForm.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rose-600 text-white cursor-pointer';
+                bMine.className = 'hover-glass px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-rp-850 text-slate-200 border border-rp-border cursor-pointer';
+            }
+        }
+
+        function escapeHtml(str) {
+            return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        async function submitSurvey(e) {
+            e.preventDefault();
+            if (!workerSession) return;
+
+            const points = ideaRows.map(x => x.trim()).filter(Boolean);
+            const visionText = document.getElementById('input-vision').value.trim();
+            const dcAdd = document.getElementById('input-discord-add').value.trim();
+            const dcChange = document.getElementById('input-discord-change').value.trim();
+
+            const discordNotes = [];
+            if (dcAdd) discordNotes.push(`Wprowadzić na Discordzie: ${dcAdd}`);
+            if (dcChange) discordNotes.push(`Zmienić na Discordzie: ${dcChange}`);
+
+            if (!points.length && !visionText && !discordNotes.length) {
+                alert('Wpisz chociaż jeden punkt, wiadomość lub propozycję.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Wysyłanie...</span>`;
+
+            const payload = {
+                discord_id: workerSession.id,
+                discord_username: workerSession.username,
+                badge: workerSession.badge,
+                full_name: workerSession.fullName,
+                avatar_url: workerSession.avatar,
+                new_things: points,
+                old_changes: discordNotes,
+                refreshes: [],
+                plans: [],
+                vision: visionText,
+                status: 'NOWY',
+                management_notes: ''
+            };
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_KEY,
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const rawErr = await res.text();
+                if (!res.ok) {
+                    alert(`Błąd Supabase (${res.status}): ${rawErr}`);
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Wyślij do zarządu</span>`;
+                    return;
+                }
+            } catch (err) {
+                alert(`Błąd sieci: ${err.message}`);
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Wyślij do zarządu</span>`;
+                return;
+            }
+
+            ideaRows = [''];
+            document.getElementById('input-vision').value = '';
+            document.getElementById('input-discord-add').value = '';
+            document.getElementById('input-discord-change').value = '';
+            renderIdeaRows();
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Wyślij do zarządu</span>`;
+            document.getElementById('toast-box').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            loadMySurveys();
+        }
+
+        async function loadMySurveys() {
+            if (!workerSession) return;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys?discord_id=eq.${workerSession.id}&order=created_at.desc`, {
+                    headers: { 'apikey': SUPABASE_KEY }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                document.getElementById('my-count').textContent = data.length;
+
+                const box = document.getElementById('my-surveys-list');
+                if (!data.length) {
+                    box.innerHTML = `<div class="rp-box rounded-2xl p-8 text-center text-sm text-slate-400">Nie wysłałeś jeszcze żadnego zgłoszenia.</div>`;
+                    return;
+                }
+
+                box.innerHTML = data.map(item => `
+                    <div class="rp-box rounded-2xl p-5 space-y-3.5 min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-rp-border">
+                            <span class="text-xs font-mono text-slate-400">${new Date(item.created_at).toLocaleString('pl-PL')}</span>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">${escapeHtml(item.status)}</span>
+                        </div>
+
+                        ${(item.new_things && item.new_things.length) ? `
+                            <ul class="space-y-1.5 text-sm text-slate-200 bg-rp-950 p-4 rounded-xl border border-rp-border wrap-any">
+                                ${item.new_things.map((p, i) => `<li><span class="font-mono text-xs text-amber-300 mr-2">${i + 1}.</span>${escapeHtml(p)}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+
+                        ${item.vision ? `
+                            <p class="text-sm text-slate-200 bg-rp-950 p-4 rounded-xl border border-rp-border whitespace-pre-line wrap-any">${escapeHtml(item.vision)}</p>
+                        ` : ''}
+
+                        ${(item.old_changes && item.old_changes.length) ? `
+                            <ul class="space-y-1.5 text-sm text-indigo-100 bg-indigo-950 p-4 rounded-xl border border-indigo-400/30 wrap-any">
+                                ${item.old_changes.map(d => `<li>• ${escapeHtml(d)}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch {}
+        }
+    </script>
+</body>
+</html>
