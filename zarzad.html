@@ -41,8 +41,9 @@
             background-color: #070a12;
             color: #f8fafc;
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
-                radial-gradient(circle at 85% 25%, rgba(225, 29, 72, 0.10), transparent 45%),
+                radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.14), transparent 52%),
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 25%, rgba(251, 191, 36, 0.08), transparent 45%),
                 linear-gradient(180deg, #070a12 0%, #0b101d 100%);
             overflow-x: hidden;
         }
@@ -54,6 +55,7 @@
             height: 100%;
             pointer-events: none;
             z-index: 40;
+            will-change: transform;
         }
 
         .holiday-wire {
@@ -74,7 +76,8 @@
             height: 14px;
             border-radius: 50%;
             margin-top: 6px;
-            animation: pulseGlow 3s infinite ease-in-out alternate;
+            will-change: opacity;
+            animation: pulseGlow 2.8s infinite ease-in-out alternate;
         }
         .bulb::before {
             content: '';
@@ -86,13 +89,13 @@
             background: #334155;
             border-radius: 1px;
         }
-        .b-gold { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.6); animation-delay: 0s; }
-        .b-red { background: #f43f5e; box-shadow: 0 0 6px rgba(244, 63, 94, 0.6); animation-delay: 0.75s; }
-        .b-green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.6); animation-delay: 1.5s; }
-        .b-ice { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.6); animation-delay: 2.25s; }
+        .b-gold { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.55); animation-delay: 0s; }
+        .b-red { background: #f43f5e; box-shadow: 0 0 6px rgba(244, 63, 94, 0.55); animation-delay: 0.7s; }
+        .b-green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.55); animation-delay: 1.4s; }
+        .b-ice { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.55); animation-delay: 2.1s; }
 
         @keyframes pulseGlow {
-            0% { opacity: 0.5; }
+            0% { opacity: 0.45; }
             100% { opacity: 1; }
         }
 
@@ -102,23 +105,33 @@
             box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.9);
         }
 
+        .festive-card {
+            background: linear-gradient(180deg, #10182b 0%, #0c1220 100%);
+            border: 1px solid #2c3f66;
+            box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(251, 191, 36, 0.08);
+        }
+
+        .festive-ribbon {
+            height: 3px;
+            background: linear-gradient(90deg, #f43f5e 0%, #fbbf24 35%, #34d399 70%, #38bdf8 100%);
+        }
+
         .hover-glass {
             position: relative;
             overflow: hidden;
-            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
         }
         .hover-glass::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0) 75%);
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.18s ease;
+            transition: opacity 0.16s ease;
         }
         .hover-glass:hover {
-            border-color: rgba(255, 255, 255, 0.36);
-            box-shadow: 0 8px 24px -6px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            border-color: rgba(255, 255, 255, 0.34);
         }
         .hover-glass:hover::after {
             opacity: 1;
@@ -153,11 +166,16 @@
     <header class="sticky top-0 z-50 bg-rp-950 border-b border-rp-border">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
-                <img src="https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="LSC" class="w-11 h-11 rounded-xl object-cover border border-amber-400/50 bg-rp-900 flex-shrink-0">
+                <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
+                    <img src="logolsc.png" alt="Logo LSC" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+                    <i class="fa-solid fa-crown text-amber-400 text-lg hidden"></i>
+                </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <span class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">PANEL ZARZĄDU</span>
-                        <span class="hidden sm:inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">❄️ ZARZĄD LSC</span>
+                        <span class="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">
+                            <i class="fa-regular fa-snowflake"></i> ZARZĄD LSC
+                        </span>
                     </div>
                     <p class="text-xs text-slate-400 truncate">Przegląd ankiet mechaników • statusy i notatki zarządu</p>
                 </div>
@@ -188,23 +206,28 @@
     <!-- GŁÓWNA TREŚĆ -->
     <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-grow w-full min-w-0">
 
-        <!-- PROFESJONALNE OKNO LOGOWANIA ZARZĄDU -->
+        <!-- EKRAN LOGOWANIA ZARZĄDU Z LOGO LSC -->
         <section id="auth-screen" class="fade-in max-w-lg mx-auto my-8 sm:my-12">
-            <div class="rp-box rounded-3xl overflow-hidden">
-                <div class="px-6 py-3.5 bg-rp-850 border-b border-rp-border flex items-center justify-between gap-2">
+            <div class="festive-card rounded-3xl overflow-hidden">
+                <div class="festive-ribbon"></div>
+
+                <div class="px-6 py-3.5 bg-rp-850/90 border-b border-rp-border flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                         <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">AUTORYZACJA ZARZĄDU • LSC</span>
                     </div>
-                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">ZARZĄD</span>
+                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                        ❄️ ZARZĄD
+                    </span>
                 </div>
 
                 <div class="p-7 sm:p-9 text-center">
-                    <div class="relative w-20 h-20 mx-auto mb-6">
-                        <div class="w-20 h-20 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center text-rose-300 text-4xl">
-                            <i class="fa-solid fa-crown"></i>
+                    <div class="relative w-24 h-24 mx-auto mb-6">
+                        <div class="w-24 h-24 rounded-2xl bg-rp-950 border-2 border-amber-400/50 overflow-hidden flex items-center justify-center shadow-lg">
+                            <img src="logolsc.png" alt="Los Santos Customs" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+                            <i class="fa-solid fa-crown text-amber-400 text-3xl hidden"></i>
                         </div>
-                        <span class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-indigo-500 text-white flex items-center justify-center text-xs font-bold border-2 border-rp-900">
+                        <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-discord text-white flex items-center justify-center text-sm border-2 border-rp-900 shadow">
                             <i class="fa-brands fa-discord"></i>
                         </span>
                     </div>
@@ -221,9 +244,9 @@
                             <i class="fa-solid fa-user-shield text-lg"></i>
                         </div>
                         <div class="min-w-0">
-                            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Wymaganie dostępu</div>
+                            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Uprawnienia</div>
                             <div class="text-xs sm:text-sm text-slate-100 font-semibold mt-0.5">
-                                Autoryzuj przez discord wymagana rola <span class="text-amber-300 font-bold">Zarząd LSC</span> aby zalogować się do panelu
+                                Wymagana rola <strong class="text-amber-300">Zarząd LSC</strong>, aby zalogować się do panelu
                             </div>
                         </div>
                     </div>
@@ -312,22 +335,10 @@
     </footer>
 
     <script>
-        const LSC_AUTH_CONFIG = {
-            clientId: '1529307786670768330',
-            guildId: '1100715662583803916',
-            requiredRoleId: '1143211475637387407',
-            requiredRoleLabel: 'Zarząd LSC',
-            scopes: 'identify guilds.members.read'
-        };
-
-        function getCleanRedirectUri() {
-            const url = new URL(window.location.href);
-            url.search = '';
-            url.hash = '';
-            return url.toString();
-        }
-
-        const REDIRECT_URI = getCleanRedirectUri();
+        const DISCORD_CLIENT_ID = '1529307786670768330';
+        const DISCORD_GUILD_ID = '1100715662583803916';
+        const MANAGER_ROLE_ID = '1143211475637387407';
+        const REDIRECT_URI = 'https://keshy-devs.github.io/LSCOSLORP-Propozycje-zmian/zarzad.html';
 
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
@@ -356,7 +367,7 @@
         function initLights() {
             const bar = document.getElementById('lights-strip');
             const palette = ['b-gold', 'b-red', 'b-green', 'b-ice'];
-            const count = Math.max(12, Math.min(28, Math.floor(window.innerWidth / 64)));
+            const count = Math.max(12, Math.min(24, Math.floor(window.innerWidth / 72)));
             bar.innerHTML = Array.from({ length: count }, (_, i) =>
                 `<span class="bulb ${palette[i % palette.length]}"></span>`
             ).join('');
@@ -373,20 +384,20 @@
                 h = canvas.height = window.innerHeight;
             }, { passive: true });
 
-            const flakes = Array.from({ length: 22 }, () => ({
+            const flakes = Array.from({ length: 18 }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: Math.random() * 1.8 + 0.7,
-                speed: Math.random() * 0.55 + 0.25,
-                drift: (Math.random() - 0.5) * 0.25
+                r: Math.random() * 1.7 + 0.8,
+                speed: Math.random() * 0.5 + 0.25,
+                drift: (Math.random() - 0.5) * 0.22
             }));
 
             let lastTime = 0;
             function loop(now) {
-                if (now - lastTime >= 33) {
+                if (!document.hidden && now - lastTime >= 36) {
                     lastTime = now;
                     ctx.clearRect(0, 0, w, h);
-                    ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+                    ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
                     ctx.beginPath();
                     for (const f of flakes) {
                         ctx.moveTo(f.x, f.y);
@@ -436,13 +447,9 @@
         }
 
         function startDiscordAuth() {
-            const params = new URLSearchParams({
-                client_id: LSC_AUTH_CONFIG.clientId,
-                redirect_uri: REDIRECT_URI,
-                response_type: 'token',
-                scope: LSC_AUTH_CONFIG.scopes
-            });
-            window.location.href = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+            const scopes = encodeURIComponent('identify guilds.members.read');
+            const redir = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
         }
 
         function logoutDiscord() {
@@ -453,18 +460,9 @@
         async function verifyManagementRole() {
             const hash = new URLSearchParams(window.location.hash.substring(1));
             const hashToken = hash.get('access_token');
-            const oauthError = hash.get('error_description') || hash.get('error');
-
             if (hashToken) {
                 sessionStorage.setItem('lsc_oauth_token', hashToken);
                 window.history.replaceState(null, null, window.location.pathname);
-            } else if (window.location.hash) {
-                window.history.replaceState(null, null, window.location.pathname);
-            }
-
-            if (oauthError) {
-                showLoginGate(`Autoryzacja Discord została przerwana (${oauthError}).`);
-                return;
             }
 
             const token = sessionStorage.getItem('lsc_oauth_token');
@@ -481,20 +479,20 @@
                 const uRes = await fetch('https://discord.com/api/users/@me', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
-                if (!uRes.ok) throw new Error('Sesja wygasła. Kliknij „Autoryzuj przez Discord”, aby zalogować się ponownie.');
+                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
                 const uData = await uRes.json();
 
-                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${LSC_AUTH_CONFIG.guildId}/member`, {
+                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (mRes.status === 404) throw new Error('Konto nie należy do serwera Discord LSC.');
-                if (!mRes.ok) throw new Error('Nie udało się pobrać danych członka z serwera Discord LSC.');
+                if (!mRes.ok) throw new Error('Nie udało się sprawdzić członkostwa na serwerze LSC.');
 
                 const mData = await mRes.json();
                 const userRoles = Array.isArray(mData.roles) ? mData.roles : [];
 
-                if (!userRoles.includes(LSC_AUTH_CONFIG.requiredRoleId)) {
-                    throw new Error(`Autoryzuj przez discord wymagana rola ${LSC_AUTH_CONFIG.requiredRoleLabel} aby zalogować się do panelu.`);
+                if (!userRoles.includes(MANAGER_ROLE_ID)) {
+                    throw new Error('Wymagana rola Zarząd LSC, aby zalogować się do panelu.');
                 }
 
                 const rawNick = mData.nick || uData.global_name || uData.username;
@@ -502,10 +500,10 @@
                 currentShortAuthor = formatShortAuthor(rawNick);
 
                 const avatar = mData.avatar
-                    ? `https://cdn.discordapp.com/guilds/${LSC_AUTH_CONFIG.guildId}/users/${uData.id}/avatars/${mData.avatar}.png`
+                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
                     : uData.avatar
                         ? `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`
-                        : 'https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png';
+                        : 'logolsc.png';
 
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('dashboard-screen').classList.remove('hidden');
@@ -740,7 +738,6 @@
             const noteLines = (item.management_notes || '').split('\n').map(l => l.trim()).filter(Boolean);
 
             detail.innerHTML = `
-                <!-- Górne duże okno z tożsamością i akcjami -->
                 <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-rp-border min-w-0">
                     <div class="flex items-center gap-4 min-w-0">
                         <div class="w-14 h-14 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center font-mono font-bold text-base text-rose-200 flex-shrink-0">
@@ -767,7 +764,6 @@
                     </div>
                 </div>
 
-                <!-- Duże okno punktów -->
                 <div class="bg-rp-950 border border-rp-border rounded-2xl p-5 space-y-3 min-w-0">
                     <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
                         <i class="fa-solid fa-wrench"></i>
@@ -785,7 +781,6 @@
                     ` : `<p class="text-sm text-slate-400">Brak punktów.</p>`}
                 </div>
 
-                <!-- Duże okno treści -->
                 ${item.vision ? `
                     <div class="bg-rp-950 border border-rp-border rounded-2xl p-5 space-y-2 min-w-0">
                         <div class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
@@ -796,7 +791,6 @@
                     </div>
                 ` : ''}
 
-                <!-- Uwagi do Discord LSC -->
                 ${dcItems.length ? `
                     <div class="bg-indigo-950 border border-indigo-400/35 rounded-2xl p-5 space-y-2 min-w-0">
                         <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-2">
@@ -809,7 +803,6 @@
                     </div>
                 ` : ''}
 
-                <!-- Notatki z podpisem [nr] Imię -->
                 <div class="bg-rp-850 border border-rp-border rounded-2xl p-5 space-y-3.5 min-w-0">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
