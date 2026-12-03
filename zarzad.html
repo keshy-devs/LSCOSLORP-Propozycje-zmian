@@ -96,14 +96,12 @@
             100% { opacity: 1; }
         }
 
-        /* Pełne, nie-szklane okienka */
         .rp-box {
             background-color: #0d1322;
             border: 1px solid #27385c;
-            box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.9);
         }
 
-        /* Efekt glass tylko po najechaniu na elementy */
         .hover-glass {
             position: relative;
             overflow: hidden;
@@ -113,14 +111,14 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0) 75%);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.18s ease;
         }
         .hover-glass:hover {
-            border-color: rgba(255, 255, 255, 0.34);
-            box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.36);
+            box-shadow: 0 8px 24px -6px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
         .hover-glass:hover::after {
             opacity: 1;
@@ -136,9 +134,9 @@
             word-break: break-word;
         }
 
-        .fade-in { animation: fadeIn 0.18s ease-out forwards; }
+        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
@@ -153,7 +151,7 @@
 
     <!-- NAGŁÓWEK -->
     <header class="sticky top-0 z-50 bg-rp-950 border-b border-rp-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
                 <img src="https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="LSC" class="w-11 h-11 rounded-xl object-cover border border-amber-400/50 bg-rp-900 flex-shrink-0">
                 <div class="min-w-0">
@@ -190,32 +188,63 @@
     <!-- GŁÓWNA TREŚĆ -->
     <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-grow w-full min-w-0">
 
-        <!-- LOGOWANIE ZARZĄDU -->
-        <section id="auth-screen" class="fade-in max-w-lg mx-auto my-10">
-            <div class="rp-box rounded-2xl p-8 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-rose-300 text-3xl mx-auto mb-5">
-                    <i class="fa-solid fa-crown"></i>
-                </div>
-                <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase mb-2">
-                    Strefa Zarządu LSC
-                </h1>
-                <p class="text-sm text-slate-300 mb-6">
-                    Weryfikacja rangi <strong class="text-amber-300">Zarząd LSC</strong> na serwerze Discord.
-                </p>
-
-                <div id="auth-error" class="hidden mb-5 bg-rose-950/80 border border-rose-500/40 rounded-xl p-3.5 text-left text-xs text-rose-200">
-                    <strong class="block text-rose-300 mb-0.5">Brak dostępu</strong>
-                    <span id="auth-error-msg"></span>
+        <!-- PROFESJONALNE OKNO LOGOWANIA ZARZĄDU -->
+        <section id="auth-screen" class="fade-in max-w-lg mx-auto my-8 sm:my-12">
+            <div class="rp-box rounded-3xl overflow-hidden">
+                <div class="px-6 py-3.5 bg-rp-850 border-b border-rp-border flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">AUTORYZACJA ZARZĄDU • LSC</span>
+                    </div>
+                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">ZARZĄD</span>
                 </div>
 
-                <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300">
-                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie uprawnień zarządu...
-                </div>
+                <div class="p-7 sm:p-9 text-center">
+                    <div class="relative w-20 h-20 mx-auto mb-6">
+                        <div class="w-20 h-20 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center text-rose-300 text-4xl">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-indigo-500 text-white flex items-center justify-center text-xs font-bold border-2 border-rp-900">
+                            <i class="fa-brands fa-discord"></i>
+                        </span>
+                    </div>
 
-                <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-3.5 px-5 rounded-xl bg-discord text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer">
-                    <i class="fa-brands fa-discord text-lg"></i>
-                    <span>Zweryfikuj rolę Zarządu</span>
-                </button>
+                    <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase mb-2">
+                        Strefa Zarządu LSC
+                    </h1>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                        Potwierdź uprawnienia na serwerze Discord, aby zarządzać ankietami, statusami i notatkami.
+                    </p>
+
+                    <div class="bg-rp-950 border border-amber-400/35 rounded-2xl p-4 mb-6 text-left flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 flex-shrink-0">
+                            <i class="fa-solid fa-user-shield text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Wymaganie dostępu</div>
+                            <div class="text-xs sm:text-sm text-slate-100 font-semibold mt-0.5">
+                                Autoryzuj przez discord wymagana rola <span class="text-amber-300 font-bold">Zarząd LSC</span> aby zalogować się do panelu
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="auth-error" class="hidden mb-5 bg-rose-950/90 border border-rose-500/45 rounded-2xl p-4 text-left text-xs text-rose-200">
+                        <strong class="block text-rose-300 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Brak dostępu</span>
+                        </strong>
+                        <span id="auth-error-msg"></span>
+                    </div>
+
+                    <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300 font-medium">
+                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie uprawnień zarządu na Discordzie...
+                    </div>
+
+                    <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-4 px-6 rounded-2xl bg-discord hover:bg-discord-hover text-white font-display slant-title font-bold text-base uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer">
+                        <i class="fa-brands fa-discord text-xl"></i>
+                        <span>Autoryzuj przez Discord</span>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -278,15 +307,27 @@
     <footer class="relative z-10 border-t border-rp-border bg-rp-950 py-5 mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • PANEL ZARZĄDU</span>
-            <span>❄️ Rola Zarządu ID: 1143211475637387407</span>
+            <span>❄️ Wymagana rola: Zarząd LSC</span>
         </div>
     </footer>
 
     <script>
-        const DISCORD_CLIENT_ID = '1529307786670768330';
-        const DISCORD_GUILD_ID = '1100715662583803916';
-        const MANAGEMENT_ROLE_ID = '1143211475637387407';
-        const REDIRECT_URI = window.location.origin + window.location.pathname;
+        const LSC_AUTH_CONFIG = {
+            clientId: '1529307786670768330',
+            guildId: '1100715662583803916',
+            requiredRoleId: '1143211475637387407',
+            requiredRoleLabel: 'Zarząd LSC',
+            scopes: 'identify guilds.members.read'
+        };
+
+        function getCleanRedirectUri() {
+            const url = new URL(window.location.href);
+            url.search = '';
+            url.hash = '';
+            return url.toString();
+        }
+
+        const REDIRECT_URI = getCleanRedirectUri();
 
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
@@ -395,9 +436,13 @@
         }
 
         function startDiscordAuth() {
-            const scopes = encodeURIComponent('identify guilds.members.read');
-            const redir = encodeURIComponent(REDIRECT_URI);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
+            const params = new URLSearchParams({
+                client_id: LSC_AUTH_CONFIG.clientId,
+                redirect_uri: REDIRECT_URI,
+                response_type: 'token',
+                scope: LSC_AUTH_CONFIG.scopes
+            });
+            window.location.href = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
         }
 
         function logoutDiscord() {
@@ -408,9 +453,18 @@
         async function verifyManagementRole() {
             const hash = new URLSearchParams(window.location.hash.substring(1));
             const hashToken = hash.get('access_token');
+            const oauthError = hash.get('error_description') || hash.get('error');
+
             if (hashToken) {
                 sessionStorage.setItem('lsc_oauth_token', hashToken);
                 window.history.replaceState(null, null, window.location.pathname);
+            } else if (window.location.hash) {
+                window.history.replaceState(null, null, window.location.pathname);
+            }
+
+            if (oauthError) {
+                showLoginGate(`Autoryzacja Discord została przerwana (${oauthError}).`);
+                return;
             }
 
             const token = sessionStorage.getItem('lsc_oauth_token');
@@ -427,20 +481,20 @@
                 const uRes = await fetch('https://discord.com/api/users/@me', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
-                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+                if (!uRes.ok) throw new Error('Sesja wygasła. Kliknij „Autoryzuj przez Discord”, aby zalogować się ponownie.');
                 const uData = await uRes.json();
 
-                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, {
+                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${LSC_AUTH_CONFIG.guildId}/member`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (mRes.status === 404) throw new Error('Konto nie należy do serwera Discord LSC.');
-                if (!mRes.ok) throw new Error('Błąd sprawdzania uprawnień na serwerze LSC.');
+                if (!mRes.ok) throw new Error('Nie udało się pobrać danych członka z serwera Discord LSC.');
 
                 const mData = await mRes.json();
                 const userRoles = Array.isArray(mData.roles) ? mData.roles : [];
 
-                if (!userRoles.includes(MANAGEMENT_ROLE_ID)) {
-                    throw new Error('Konto nie posiada roli Zarząd LSC.');
+                if (!userRoles.includes(LSC_AUTH_CONFIG.requiredRoleId)) {
+                    throw new Error(`Autoryzuj przez discord wymagana rola ${LSC_AUTH_CONFIG.requiredRoleLabel} aby zalogować się do panelu.`);
                 }
 
                 const rawNick = mData.nick || uData.global_name || uData.username;
@@ -448,7 +502,7 @@
                 currentShortAuthor = formatShortAuthor(rawNick);
 
                 const avatar = mData.avatar
-                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
+                    ? `https://cdn.discordapp.com/guilds/${LSC_AUTH_CONFIG.guildId}/users/${uData.id}/avatars/${mData.avatar}.png`
                     : uData.avatar
                         ? `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`
                         : 'https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png';
