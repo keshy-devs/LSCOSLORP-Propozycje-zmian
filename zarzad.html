@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>LSC • Panel Zarządu | Oslo RP</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        rp: {
+                            950: '#070a12',
+                            900: '#0d1322',
+                            850: '#131c31',
+                            800: '#1a2642',
+                            border: '#27385c'
+                        },
+                        discord: {
+                            DEFAULT: '#5865F2',
+                            hover: '#4752C4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070a12;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+                radial-gradient(circle at 85% 25%, rgba(225, 29, 72, 0.10), transparent 45%),
+                linear-gradient(180deg, #070a12 0%, #0b101d 100%);
+            overflow-x: hidden;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .holiday-wire {
+            position: relative;
+            width: 100%;
+            height: 26px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            background: #05070d;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            z-index: 60;
+        }
+
+        .bulb {
+            position: relative;
+            width: 9px;
+            height: 14px;
+            border-radius: 50%;
+            margin-top: 6px;
+            animation: pulseGlow 3s infinite ease-in-out alternate;
+        }
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 2px;
+            width: 5px;
+            height: 4px;
+            background: #334155;
+            border-radius: 1px;
+        }
+        .b-gold { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.6); animation-delay: 0s; }
+        .b-red { background: #f43f5e; box-shadow: 0 0 6px rgba(244, 63, 94, 0.6); animation-delay: 0.75s; }
+        .b-green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.6); animation-delay: 1.5s; }
+        .b-ice { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.6); animation-delay: 2.25s; }
+
+        @keyframes pulseGlow {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Pełne, nie-szklane okienka */
+        .rp-box {
+            background-color: #0d1322;
+            border: 1px solid #27385c;
+            box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Efekt glass tylko po najechaniu na elementy */
+        .hover-glass {
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .hover-glass::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        .hover-glass:hover {
+            border-color: rgba(255, 255, 255, 0.34);
+            box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .hover-glass:hover::after {
+            opacity: 1;
+        }
+
+        .slant-title {
+            font-style: italic;
+            letter-spacing: 0.03em;
+        }
+
+        .wrap-any {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .fade-in { animation: fadeIn 0.18s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- ŚNIEG -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- LAMPKI ŚWIĄTECZNE -->
+    <div id="lights-strip" class="holiday-wire" aria-hidden="true"></div>
+
+    <!-- NAGŁÓWEK -->
+    <header class="sticky top-0 z-50 bg-rp-950 border-b border-rp-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <img src="https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="LSC" class="w-11 h-11 rounded-xl object-cover border border-amber-400/50 bg-rp-900 flex-shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">PANEL ZARZĄDU</span>
+                        <span class="hidden sm:inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35">❄️ ZARZĄD LSC</span>
+                    </div>
+                    <p class="text-xs text-slate-400 truncate">Przegląd ankiet mechaników • statusy i notatki zarządu</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <a href="index.html" class="hover-glass px-3.5 py-2 rounded-xl bg-rp-850 border border-rp-border text-xs font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-wrench text-amber-400"></i>
+                    <span>Ankieta</span>
+                </a>
+
+                <div id="header-worker" class="hidden items-center gap-2.5 bg-rp-850 border border-rp-border pl-2 pr-3 py-1 rounded-xl">
+                    <img id="nav-avatar" src="" alt="" class="w-8 h-8 rounded-lg object-cover border border-white/15">
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1">
+                            <span id="nav-badge" class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">[00]</span>
+                            <span id="nav-name" class="text-xs font-semibold text-white truncate max-w-[120px]">Zarząd</span>
+                        </div>
+                        <button type="button" onclick="logoutDiscord()" class="text-[10px] text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                            Wyloguj
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- GŁÓWNA TREŚĆ -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-grow w-full min-w-0">
+
+        <!-- LOGOWANIE ZARZĄDU -->
+        <section id="auth-screen" class="fade-in max-w-lg mx-auto my-10">
+            <div class="rp-box rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-rose-300 text-3xl mx-auto mb-5">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h1 class="font-display slant-title text-2xl sm:text-3xl font-bold text-white uppercase mb-2">
+                    Strefa Zarządu LSC
+                </h1>
+                <p class="text-sm text-slate-300 mb-6">
+                    Weryfikacja rangi <strong class="text-amber-300">Zarząd LSC</strong> na serwerze Discord.
+                </p>
+
+                <div id="auth-error" class="hidden mb-5 bg-rose-950/80 border border-rose-500/40 rounded-xl p-3.5 text-left text-xs text-rose-200">
+                    <strong class="block text-rose-300 mb-0.5">Brak dostępu</strong>
+                    <span id="auth-error-msg"></span>
+                </div>
+
+                <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300">
+                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie uprawnień zarządu...
+                </div>
+
+                <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-3.5 px-5 rounded-xl bg-discord text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i class="fa-brands fa-discord text-lg"></i>
+                    <span>Zweryfikuj rolę Zarządu</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- PANEL ZARZĄDU -->
+        <div id="dashboard-screen" class="hidden fade-in space-y-5 min-w-0">
+
+            <!-- Pasek zakładek statusów + akcje -->
+            <div class="rp-box rounded-2xl overflow-hidden">
+                <div class="px-5 py-3.5 bg-rp-850 border-b border-rp-border flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 flex-shrink-0"></span>
+                        <span class="font-display slant-title font-bold text-sm sm:text-base text-white uppercase truncate">
+                            PRZEGLĄD ANKIET MECHANIKÓW • DECYZJE I NOTATKI
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="search-input" oninput="renderDashboard()" placeholder="Szukaj mechanika lub treści..." class="w-48 sm:w-64 bg-rp-950 border border-rp-border rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="fetchSurveys()" title="Odśwież" class="hover-glass px-3 py-1.5 rounded-xl bg-rp-950 border border-rp-border text-xs text-amber-300 cursor-pointer">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="status-tabs-menu" class="px-4 py-2.5 flex flex-wrap items-center gap-2 bg-rp-950">
+                    <button type="button" data-tab="ALL" onclick="selectStatusTab('ALL')" class="status-tab-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                        WSZYSTKIE <span class="ml-1 font-mono opacity-80" id="count-ALL">0</span>
+                    </button>
+                    <button type="button" data-tab="NOWY" onclick="selectStatusTab('NOWY')" class="status-tab-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                        NOWE <span class="ml-1 font-mono opacity-80" id="count-NOWY">0</span>
+                    </button>
+                    <button type="button" data-tab="DO OBGADANIA" onclick="selectStatusTab('DO OBGADANIA')" class="status-tab-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                        DO OBGADANIA <span class="ml-1 font-mono opacity-80" id="count-DO OBGADANIA">0</span>
+                    </button>
+                    <button type="button" data-tab="ZATWIERDZONE" onclick="selectStatusTab('ZATWIERDZONE')" class="status-tab-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                        ZATWIERDZONE <span class="ml-1 font-mono opacity-80" id="count-ZATWIERDZONE">0</span>
+                    </button>
+                    <button type="button" data-tab="ODRZUCONE / BAK" onclick="selectStatusTab('ODRZUCONE / BAK')" class="status-tab-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+                        ODRZUCONE / BAK <span class="ml-1 font-mono opacity-80" id="count-ODRZUCONE / BAK">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Układ dwóch dużych okien -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start min-w-0">
+                <div class="lg:col-span-4 rp-box rounded-2xl overflow-hidden min-w-0">
+                    <div class="px-4 py-3 border-b border-rp-border flex items-center justify-between text-xs font-mono uppercase text-slate-400">
+                        <span>ZGŁOSZENIA</span>
+                        <span id="filtered-badge">0</span>
+                    </div>
+                    <div id="surveys-sidebar" class="divide-y divide-rp-border/70 max-h-[680px] overflow-y-auto"></div>
+                </div>
+
+                <div id="survey-detail-panel" class="lg:col-span-8 rp-box rounded-2xl p-6 sm:p-7 space-y-6 min-w-0"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- STOPKA -->
+    <footer class="relative z-10 border-t border-rp-border bg-rp-950 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • PANEL ZARZĄDU</span>
+            <span>❄️ Rola Zarządu ID: 1143211475637387407</span>
+        </div>
+    </footer>
+
+    <script>
+        const DISCORD_CLIENT_ID = '1529307786670768330';
+        const DISCORD_GUILD_ID = '1100715662583803916';
+        const MANAGEMENT_ROLE_ID = '1143211475637387407';
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
+
+        const STATUS_LIST = ['NOWY', 'DO OBGADANIA', 'ZATWIERDZONE', 'ODRZUCONE / BAK'];
+
+        const STATUS_BADGE = {
+            'NOWY': 'bg-amber-400/15 text-amber-300 border-amber-400/35',
+            'DO OBGADANIA': 'bg-sky-400/15 text-sky-300 border-sky-400/35',
+            'ZATWIERDZONE': 'bg-emerald-400/15 text-emerald-300 border-emerald-400/35',
+            'ODRZUCONE / BAK': 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+        };
+
+        let allSurveys = [];
+        let activeStatusTab = 'ALL';
+        let selectedSurveyId = null;
+        let currentShortAuthor = '[00] Zarząd';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initLights();
+            initSnow();
+            updateTabStyles();
+            verifyManagementRole();
+        });
+
+        function initLights() {
+            const bar = document.getElementById('lights-strip');
+            const palette = ['b-gold', 'b-red', 'b-green', 'b-ice'];
+            const count = Math.max(12, Math.min(28, Math.floor(window.innerWidth / 64)));
+            bar.innerHTML = Array.from({ length: count }, (_, i) =>
+                `<span class="bulb ${palette[i % palette.length]}"></span>`
+            ).join('');
+        }
+
+        function initSnow() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d', { alpha: true });
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }, { passive: true });
+
+            const flakes = Array.from({ length: 22 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.8 + 0.7,
+                speed: Math.random() * 0.55 + 0.25,
+                drift: (Math.random() - 0.5) * 0.25
+            }));
+
+            let lastTime = 0;
+            function loop(now) {
+                if (now - lastTime >= 33) {
+                    lastTime = now;
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+                    ctx.beginPath();
+                    for (const f of flakes) {
+                        ctx.moveTo(f.x, f.y);
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+
+                    for (const f of flakes) {
+                        f.y += f.speed;
+                        f.x += f.drift;
+                        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+                        if (f.x > w) f.x = 0;
+                        if (f.x < 0) f.x = w;
+                    }
+                }
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function formatShortAuthor(rawNick) {
+            const str = (rawNick || '').trim();
+            const mBracket = str.match(/^\[([^\]]+)\]\s*([^\s]+)/);
+            if (mBracket) {
+                const code = mBracket[1].trim();
+                const firstName = mBracket[2].replace(/^[^a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+|[^a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+$/g, '');
+                return `[${code}] ${firstName || 'Zarząd'}`;
+            }
+
+            const mNum = str.match(/^(\d{1,3})\s*[\|\-\.]?\s*([^\s]+)/);
+            if (mNum) {
+                const code = mNum[1].trim().padStart(2, '0');
+                const firstName = mNum[2].replace(/^[^a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+|[^a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+$/g, '');
+                return `[${code}] ${firstName || 'Zarząd'}`;
+            }
+
+            return str.split(/\s+/)[0] || 'Zarząd';
+        }
+
+        function parseNick(rawNick) {
+            const str = (rawNick || '').trim();
+            const m1 = str.match(/^\[([^\]]+)\]\s*(.+)$/);
+            if (m1) return { badge: m1[1].trim(), fullName: m1[2].trim() };
+            const m2 = str.match(/^(\d{1,3})\s*[\|\-\.]\s*(.+)$/);
+            if (m2) return { badge: m2[1].trim(), fullName: m2[2].trim() };
+            return { badge: 'ZARZĄD', fullName: str || 'Członek Zarządu' };
+        }
+
+        function startDiscordAuth() {
+            const scopes = encodeURIComponent('identify guilds.members.read');
+            const redir = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
+        }
+
+        function logoutDiscord() {
+            sessionStorage.removeItem('lsc_oauth_token');
+            window.location.href = REDIRECT_URI;
+        }
+
+        async function verifyManagementRole() {
+            const hash = new URLSearchParams(window.location.hash.substring(1));
+            const hashToken = hash.get('access_token');
+            if (hashToken) {
+                sessionStorage.setItem('lsc_oauth_token', hashToken);
+                window.history.replaceState(null, null, window.location.pathname);
+            }
+
+            const token = sessionStorage.getItem('lsc_oauth_token');
+            if (!token) {
+                showLoginGate();
+                return;
+            }
+
+            document.getElementById('btn-discord-auth').classList.add('hidden');
+            document.getElementById('auth-spinner').classList.remove('hidden');
+            document.getElementById('auth-error').classList.add('hidden');
+
+            try {
+                const uRes = await fetch('https://discord.com/api/users/@me', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+                const uData = await uRes.json();
+
+                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (mRes.status === 404) throw new Error('Konto nie należy do serwera Discord LSC.');
+                if (!mRes.ok) throw new Error('Błąd sprawdzania uprawnień na serwerze LSC.');
+
+                const mData = await mRes.json();
+                const userRoles = Array.isArray(mData.roles) ? mData.roles : [];
+
+                if (!userRoles.includes(MANAGEMENT_ROLE_ID)) {
+                    throw new Error('Konto nie posiada roli Zarząd LSC.');
+                }
+
+                const rawNick = mData.nick || uData.global_name || uData.username;
+                const parsed = parseNick(rawNick);
+                currentShortAuthor = formatShortAuthor(rawNick);
+
+                const avatar = mData.avatar
+                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
+                    : uData.avatar
+                        ? `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`
+                        : 'https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png';
+
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+
+                const navW = document.getElementById('header-worker');
+                navW.classList.remove('hidden');
+                navW.classList.add('flex');
+                document.getElementById('nav-avatar').src = avatar;
+                document.getElementById('nav-badge').textContent = `[${parsed.badge}]`;
+                document.getElementById('nav-name').textContent = parsed.fullName;
+
+                fetchSurveys();
+            } catch (err) {
+                sessionStorage.removeItem('lsc_oauth_token');
+                showLoginGate(err.message);
+            }
+        }
+
+        function showLoginGate(msg = '') {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('auth-spinner').classList.add('hidden');
+            document.getElementById('btn-discord-auth').classList.remove('hidden');
+            if (msg) {
+                document.getElementById('auth-error-msg').textContent = msg;
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        }
+
+        function selectStatusTab(tab) {
+            activeStatusTab = tab;
+            updateTabStyles();
+            renderDashboard();
+        }
+
+        function updateTabStyles() {
+            document.querySelectorAll('.status-tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === activeStatusTab;
+                btn.className = `status-tab-btn hover-glass px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider cursor-pointer ${
+                    active
+                        ? 'bg-white text-slate-950'
+                        : 'bg-rp-900 text-slate-300 border border-rp-border hover:text-white'
+                }`;
+            });
+        }
+
+        function updateCounts() {
+            document.getElementById('count-ALL').textContent = allSurveys.length;
+            STATUS_LIST.forEach(st => {
+                const el = document.getElementById(`count-${st}`);
+                if (el) el.textContent = allSurveys.filter(s => s.status === st).length;
+            });
+        }
+
+        async function fetchSurveys() {
+            document.getElementById('survey-detail-panel').innerHTML = `<div class="py-12 text-center text-xs text-amber-300"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Ładowanie zgłoszeń z bazy...</div>`;
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys?order=created_at.desc`, {
+                    headers: { 'apikey': SUPABASE_KEY }
+                });
+                const rawText = await res.text();
+                if (!res.ok) {
+                    document.getElementById('survey-detail-panel').innerHTML = `<div class="py-10 text-center text-xs text-rose-300">Błąd Supabase (${res.status}): ${escapeHtml(rawText)}</div>`;
+                    return;
+                }
+                allSurveys = JSON.parse(rawText);
+                updateCounts();
+                renderDashboard();
+            } catch (err) {
+                document.getElementById('survey-detail-panel').innerHTML = `<div class="py-10 text-center text-xs text-rose-300">Błąd połączenia: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function selectSurvey(id) {
+            selectedSurveyId = id;
+            renderDashboard();
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys?id=eq.${id}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_KEY,
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const rawErr = await res.text();
+                if (!res.ok) {
+                    alert(`Błąd zmiany statusu (${res.status}): ${rawErr}`);
+                    return;
+                }
+                const target = allSurveys.find(s => s.id === id);
+                if (target) target.status = newStatus;
+                updateCounts();
+                renderDashboard();
+            } catch (err) {
+                alert(`Błąd sieci: ${err.message}`);
+            }
+        }
+
+        async function addNoteEntry(id, btnEl) {
+            const input = document.getElementById(`note-input-${id}`);
+            if (!input) return;
+            const rawContent = input.value.trim();
+            if (!rawContent) return;
+
+            const newLine = `${currentShortAuthor}: ${rawContent}`;
+            const target = allSurveys.find(s => s.id === id);
+            const existing = (target && target.management_notes) ? target.management_notes.trim() : '';
+            const updatedNotes = existing ? `${existing}\n${newLine}` : newLine;
+
+            const origHtml = btnEl.innerHTML;
+            btnEl.disabled = true;
+            btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Wysyłanie...</span>`;
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/lsc_start_surveys?id=eq.${id}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_KEY,
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify({ management_notes: updatedNotes })
+                });
+                const rawErr = await res.text();
+                if (!res.ok) {
+                    alert(`Błąd zapisu notatki (${res.status}): ${rawErr}`);
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origHtml;
+                    return;
+                }
+
+                if (target) target.management_notes = updatedNotes;
+                input.value = '';
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+                renderDashboard();
+            } catch (err) {
+                alert(`Błąd sieci: ${err.message}`);
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+        }
+
+        function copySurvey(id) {
+            const item = allSurveys.find(s => s.id === id);
+            if (!item) return;
+
+            const pointsText = (item.new_things || []).length
+                ? 'Punkty:\n' + item.new_things.map((p, i) => `${i + 1}. ${p}`).join('\n') + '\n\n'
+                : '';
+
+            const dcText = (item.old_changes || []).length
+                ? '\nDiscord LSC:\n' + item.old_changes.join('\n')
+                : '';
+
+            const text = [
+                `[${item.badge}] ${item.full_name} (${item.status})`,
+                `Data: ${new Date(item.created_at).toLocaleString('pl-PL')}\n`,
+                pointsText + `Treść:\n${item.vision || 'Brak'}${dcText}\n`,
+                `Notatki:\n${item.management_notes || 'Brak'}`
+            ].join('\n');
+
+            navigator.clipboard.writeText(text);
+            alert('Skopiowano ankietę oraz notatki.');
+        }
+
+        function escapeHtml(str) {
+            return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderDashboard() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const sidebar = document.getElementById('surveys-sidebar');
+            const detail = document.getElementById('survey-detail-panel');
+
+            const filtered = allSurveys.filter(item => {
+                if (activeStatusTab !== 'ALL' && item.status !== activeStatusTab) return false;
+                if (!q) return true;
+                const blob = [
+                    item.badge,
+                    item.full_name,
+                    item.vision,
+                    item.management_notes || '',
+                    ...(item.new_things || []),
+                    ...(item.old_changes || [])
+                ].join(' ').toLowerCase();
+                return blob.includes(q);
+            });
+
+            document.getElementById('filtered-badge').textContent = filtered.length;
+
+            if (!filtered.length) {
+                sidebar.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Brak zgłoszeń</div>`;
+                detail.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">Brak ankiet spełniających kryteria w tym widoku.</div>`;
+                return;
+            }
+
+            if (!filtered.some(x => x.id === selectedSurveyId)) {
+                selectedSurveyId = filtered[0].id;
+            }
+
+            sidebar.innerHTML = filtered.map(item => {
+                const active = item.id === selectedSurveyId;
+                const badgeCls = STATUS_BADGE[item.status] || STATUS_BADGE['NOWY'];
+                return `
+                    <button type="button" onclick="selectSurvey('${item.id}')" class="hover-glass w-full p-4 text-left cursor-pointer flex items-center justify-between gap-3 min-w-0 ${
+                        active ? 'bg-rp-800 border-l-4 border-l-rose-500' : 'bg-rp-900'
+                    }">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 flex-shrink-0">[${escapeHtml(item.badge)}]</span>
+                                <span class="font-bold text-sm text-white truncate">${escapeHtml(item.full_name)}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 font-mono mt-1 truncate">
+                                ${new Date(item.created_at).toLocaleString('pl-PL')}
+                            </div>
+                        </div>
+                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border flex-shrink-0 ${badgeCls}">${escapeHtml(item.status)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const item = filtered.find(x => x.id === selectedSurveyId) || filtered[0];
+            const badgeCls = STATUS_BADGE[item.status] || STATUS_BADGE['NOWY'];
+            const dcItems = (item.old_changes || []).filter(x => x.includes('Discord'));
+            const noteLines = (item.management_notes || '').split('\n').map(l => l.trim()).filter(Boolean);
+
+            detail.innerHTML = `
+                <!-- Górne duże okno z tożsamością i akcjami -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-rp-border min-w-0">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center font-mono font-bold text-base text-rose-200 flex-shrink-0">
+                            [${escapeHtml(item.badge)}]
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase wrap-any">${escapeHtml(item.full_name)}</h2>
+                                <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeCls}">${escapeHtml(item.status)}</span>
+                            </div>
+                            <div class="text-xs text-slate-400 font-mono mt-1 truncate">
+                                @${escapeHtml(item.discord_username)} • ${new Date(item.created_at).toLocaleString('pl-PL')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 flex-shrink-0">
+                        <select onchange="updateStatus('${item.id}', this.value)" class="hover-glass bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-amber-300 focus:outline-none cursor-pointer">
+                            ${STATUS_LIST.map(st => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="copySurvey('${item.id}')" class="hover-glass px-3.5 py-2 rounded-xl bg-rp-850 border border-rp-border text-xs font-bold text-white cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Kopiuj
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Duże okno punktów -->
+                <div class="bg-rp-950 border border-rp-border rounded-2xl p-5 space-y-3 min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-wrench"></i>
+                        <span>Punkty (${(item.new_things || []).length})</span>
+                    </div>
+                    ${(item.new_things && item.new_things.length) ? `
+                        <div class="divide-y divide-rp-border/60">
+                            ${item.new_things.map((p, i) => `
+                                <div class="py-2.5 flex items-start gap-3 text-sm text-slate-100 min-w-0">
+                                    <span class="font-mono text-xs font-bold text-amber-300 mt-0.5 flex-shrink-0">${i + 1}.</span>
+                                    <span class="wrap-any">${escapeHtml(p)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="text-sm text-slate-400">Brak punktów.</p>`}
+                </div>
+
+                <!-- Duże okno treści -->
+                ${item.vision ? `
+                    <div class="bg-rp-950 border border-rp-border rounded-2xl p-5 space-y-2 min-w-0">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>Wiadomość od mechanika</span>
+                        </div>
+                        <p class="text-sm text-slate-100 leading-relaxed whitespace-pre-line wrap-any">${escapeHtml(item.vision)}</p>
+                    </div>
+                ` : ''}
+
+                <!-- Uwagi do Discord LSC -->
+                ${dcItems.length ? `
+                    <div class="bg-indigo-950 border border-indigo-400/35 rounded-2xl p-5 space-y-2 min-w-0">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-2">
+                            <i class="fa-brands fa-discord"></i>
+                            <span>Propozycje do Discord LSC</span>
+                        </div>
+                        <ul class="space-y-1.5 text-sm text-indigo-100 wrap-any">
+                            ${dcItems.map(d => `<li>• ${escapeHtml(d)}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                <!-- Notatki z podpisem [nr] Imię -->
+                <div class="bg-rp-850 border border-rp-border rounded-2xl p-5 space-y-3.5 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
+                            <i class="fa-solid fa-note-sticky"></i>
+                            <span>Notatki</span>
+                        </span>
+                        <span class="font-mono text-xs font-bold text-amber-300 bg-rp-950 px-2.5 py-1 rounded-lg border border-rp-border">
+                            Podpis: ${escapeHtml(currentShortAuthor)}
+                        </span>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${noteLines.length ? noteLines.map(line => {
+                            const match = line.match(/^(\[[^\]]+\]\s*[^:]+):\s*(.*)$/);
+                            if (match) {
+                                return `
+                                    <div class="hover-glass bg-rp-950 border border-rp-border rounded-xl px-4 py-2.5 text-sm flex flex-wrap items-baseline gap-2 min-w-0">
+                                        <span class="font-mono text-xs font-bold text-amber-300 flex-shrink-0">${escapeHtml(match[1])}</span>
+                                        <span class="text-slate-100 wrap-any">${escapeHtml(match[2])}</span>
+                                    </div>
+                                `;
+                            }
+                            return `
+                                <div class="hover-glass bg-rp-950 border border-rp-border rounded-xl px-4 py-2.5 text-sm text-slate-100 wrap-any">
+                                    ${escapeHtml(line)}
+                                </div>
+                            `;
+                        }).join('') : `<div class="text-xs text-slate-400">Brak notatek.</div>`}
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <input type="text" id="note-input-${item.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();addNoteEntry('${item.id}', this.nextElementSibling);}" placeholder="Napisz notatkę..." class="flex-grow min-w-0 bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 transition">
+                        <button type="button" onclick="addNoteEntry('${item.id}', this)" class="hover-glass px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 flex-shrink-0">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Dodaj notatkę</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
