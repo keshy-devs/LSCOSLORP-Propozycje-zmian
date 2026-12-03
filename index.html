@@ -343,7 +343,15 @@
         const DISCORD_CLIENT_ID = '1529307786670768330';
         const DISCORD_GUILD_ID = '1100715662583803916';
         const WORKER_ROLE_ID = '1100859820602560613';
-        const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        function getCleanRedirectUri() {
+            const url = new URL(window.location.href);
+            url.search = '';
+            url.hash = '';
+            return url.toString();
+        }
+
+        const REDIRECT_URI = getCleanRedirectUri();
 
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
@@ -449,9 +457,13 @@
         }
 
         function startDiscordAuth() {
-            const scopes = encodeURIComponent('identify guilds.members.read');
-            const redir = encodeURIComponent(REDIRECT_URI);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
+            const params = new URLSearchParams({
+                client_id: DISCORD_CLIENT_ID,
+                redirect_uri: REDIRECT_URI,
+                response_type: 'token',
+                scope: 'identify guilds.members.read'
+            });
+            window.location.href = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
         }
 
         function logoutDiscord() {
