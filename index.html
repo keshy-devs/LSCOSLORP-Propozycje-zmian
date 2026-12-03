@@ -101,18 +101,16 @@
             100% { opacity: 1; }
         }
 
-        /* Pełne, nie-szklane okienka */
         .rp-box {
             background-color: #0d1322;
             border: 1px solid #27385c;
             box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.85);
         }
 
-        /* Efekt glass tylko po najechaniu na elementy */
         .hover-glass {
             position: relative;
             overflow: hidden;
-            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         }
         .hover-glass::after {
             content: '';
@@ -205,16 +203,16 @@
                     Ankieta Mechaników LSC
                 </h1>
                 <p class="text-sm text-slate-300 mb-6">
-                    Zaloguj się przez Discorda, żeby napisać co zmienić, co dodać i co poprawić na Discordzie LSC.
+                    Zaloguj się przez Discorda (rola pracownika <span class="font-mono text-xs text-amber-300">1100859820602560613</span>), żeby napisać co zmienić, co dodać i co poprawić na Discordzie LSC.
                 </p>
 
                 <div id="auth-error" class="hidden mb-5 bg-rose-950/80 border border-rose-500/40 rounded-xl p-3.5 text-left text-xs text-rose-200">
-                    <strong class="block text-rose-300 mb-0.5">Błąd logowania</strong>
+                    <strong class="block text-rose-300 mb-0.5">Brak dostępu</strong>
                     <span id="auth-error-msg"></span>
                 </div>
 
                 <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300">
-                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie konta na Discordzie LSC...
+                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie roli pracownika na Discordzie LSC...
                 </div>
 
                 <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-3.5 px-5 rounded-xl bg-discord text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer">
@@ -337,13 +335,14 @@
     <footer class="relative z-10 border-t border-rp-border bg-rp-950 py-5 mt-10">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • OSLO RP</span>
-            <span>❄️ Strefa mechaników LSC</span>
+            <span>❄️ Rola pracownika ID: 1100859820602560613</span>
         </div>
     </footer>
 
     <script>
         const DISCORD_CLIENT_ID = '1529307786670768330';
         const DISCORD_GUILD_ID = '1100715662583803916';
+        const WORKER_ROLE_ID = '1100859820602560613';
         const REDIRECT_URI = window.location.origin + window.location.pathname;
 
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
@@ -492,6 +491,12 @@
                 if (!mRes.ok) throw new Error('Nie udało się sprawdzić członkostwa na serwerze LSC.');
 
                 const mData = await mRes.json();
+                const userRoles = Array.isArray(mData.roles) ? mData.roles : [];
+
+                if (!userRoles.includes(WORKER_ROLE_ID)) {
+                    throw new Error('Konto nie posiada wymaganej roli pracownika (1100859820602560613) na Discordzie LSC.');
+                }
+
                 const rawNick = mData.nick || uData.global_name || uData.username;
                 const parsed = parseNick(rawNick);
 
