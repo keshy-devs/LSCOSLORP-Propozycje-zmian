@@ -193,13 +193,13 @@
     <!-- GŁÓWNA TREŚĆ -->
     <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full min-w-0">
 
-        <!-- PROFESJONALNE OKNO WERYFIKACJI DISCORD -->
+        <!-- WERYFIKACJA DISCORD (TEN SAM SCHEMAT CO ZARZĄD) -->
         <section id="auth-screen" class="fade-in max-w-lg mx-auto my-8 sm:my-12">
             <div class="rp-box rounded-3xl overflow-hidden">
                 <div class="px-6 py-3.5 bg-rp-850 border-b border-rp-border flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">AUTORYZACJA OAUTH2 • LSC</span>
+                        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-200">WERYFIKACJA • LOS SANTOS CUSTOMS</span>
                     </div>
                     <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">OSLO RP</span>
                 </div>
@@ -218,17 +218,17 @@
                         Ankieta Mechaników LSC
                     </h1>
                     <p class="text-sm text-slate-300 leading-relaxed mb-6">
-                        Potwierdź swoje konto na serwerze Discord, aby przejść do panelu propozycji i zgłaszania zmian.
+                        Potwierdź swoje konto na serwerze Discord, aby przejść do panelu propozycji i zmian.
                     </p>
 
                     <div class="bg-rp-950 border border-amber-400/35 rounded-2xl p-4 mb-6 text-left flex items-center gap-3.5">
                         <div class="w-11 h-11 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 flex-shrink-0">
-                            <i class="fa-solid fa-shield-check text-lg"></i>
+                            <i class="fa-solid fa-id-badge text-lg"></i>
                         </div>
                         <div class="min-w-0">
-                            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Wymaganie dostępu</div>
+                            <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Uprawnienia</div>
                             <div class="text-xs sm:text-sm text-slate-100 font-semibold mt-0.5">
-                                Autoryzuj przez discord wymagana rola <span class="text-amber-300 font-bold">LOS SANTOS CUSTOMS</span> aby zalogować się do strony
+                                Wymagana rola <strong class="text-amber-300">LOS SANTOS CUSTOMS</strong> (<span class="font-mono text-xs text-slate-300">1100859820602560613</span>) aby zalogować się do strony
                             </div>
                         </div>
                     </div>
@@ -236,13 +236,13 @@
                     <div id="auth-error" class="hidden mb-5 bg-rose-950/90 border border-rose-500/45 rounded-2xl p-4 text-left text-xs text-rose-200">
                         <strong class="block text-rose-300 mb-1 flex items-center gap-1.5">
                             <i class="fa-solid fa-circle-exclamation"></i>
-                            <span>Weryfikacja nieudana</span>
+                            <span>Brak dostępu</span>
                         </strong>
                         <span id="auth-error-msg"></span>
                     </div>
 
                     <div id="auth-spinner" class="hidden py-4 text-xs text-amber-300 font-medium">
-                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie konta oraz roli LOS SANTOS CUSTOMS...
+                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sprawdzanie uprawnień na Discordzie...
                     </div>
 
                     <button type="button" id="btn-discord-auth" onclick="startDiscordAuth()" class="hover-glass w-full py-4 px-6 rounded-2xl bg-discord hover:bg-discord-hover text-white font-display slant-title font-bold text-base uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer">
@@ -266,7 +266,7 @@
                         <div id="card-fullname" class="font-display slant-title font-bold text-lg sm:text-xl text-white uppercase truncate">Imię Nazwisko</div>
                         <div class="text-xs text-emerald-300 flex items-center gap-1.5 mt-0.5">
                             <i class="fa-solid fa-circle-check text-[11px]"></i>
-                            <span>Rola LOS SANTOS CUSTOMS potwierdzona</span>
+                            <span>Rola LOS SANTOS CUSTOMS zweryfikowana</span>
                         </div>
                     </div>
                 </div>
@@ -369,27 +369,15 @@
     <footer class="relative z-10 border-t border-rp-border bg-rp-950 py-5 mt-10">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <span class="font-display font-bold text-slate-200 uppercase">LOS SANTOS CUSTOMS • OSLO RP</span>
-            <span>❄️ Wymagana rola: LOS SANTOS CUSTOMS</span>
+            <span>❄️ Rola LSC ID: 1100859820602560613</span>
         </div>
     </footer>
 
     <script>
-        const LSC_AUTH_CONFIG = {
-            clientId: '1529307786670768330',
-            guildId: '1100715662583803916',
-            requiredRoleId: '1100859820602560613',
-            requiredRoleLabel: 'LOS SANTOS CUSTOMS',
-            scopes: 'identify guilds.members.read'
-        };
-
-        function getCleanRedirectUri() {
-            const url = new URL(window.location.href);
-            url.search = '';
-            url.hash = '';
-            return url.toString();
-        }
-
-        const REDIRECT_URI = getCleanRedirectUri();
+        const DISCORD_CLIENT_ID = '1529307786670768330';
+        const DISCORD_GUILD_ID = '1100715662583803916';
+        const WORKER_ROLE_ID = '1100859820602560613';
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
 
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
@@ -495,13 +483,9 @@
         }
 
         function startDiscordAuth() {
-            const params = new URLSearchParams({
-                client_id: LSC_AUTH_CONFIG.clientId,
-                redirect_uri: REDIRECT_URI,
-                response_type: 'token',
-                scope: LSC_AUTH_CONFIG.scopes
-            });
-            window.location.href = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+            const scopes = encodeURIComponent('identify guilds.members.read');
+            const redir = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redir}&response_type=token&scope=${scopes}`;
         }
 
         function logoutDiscord() {
@@ -512,18 +496,9 @@
         async function verifyDiscordSession() {
             const hash = new URLSearchParams(window.location.hash.substring(1));
             const hashToken = hash.get('access_token');
-            const oauthError = hash.get('error_description') || hash.get('error');
-
             if (hashToken) {
                 sessionStorage.setItem('lsc_oauth_token', hashToken);
                 window.history.replaceState(null, null, window.location.pathname);
-            } else if (window.location.hash) {
-                window.history.replaceState(null, null, window.location.pathname);
-            }
-
-            if (oauthError) {
-                showLoginGate(`Autoryzacja Discord została przerwana (${oauthError}).`);
-                return;
             }
 
             const token = sessionStorage.getItem('lsc_oauth_token');
@@ -540,27 +515,27 @@
                 const uRes = await fetch('https://discord.com/api/users/@me', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
-                if (!uRes.ok) throw new Error('Sesja wygasła. Kliknij „Autoryzuj przez Discord”, aby zalogować się ponownie.');
+                if (!uRes.ok) throw new Error('Sesja wygasła. Zaloguj się ponownie.');
                 const uData = await uRes.json();
 
-                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${LSC_AUTH_CONFIG.guildId}/member`, {
+                const mRes = await fetch(`https://discord.com/api/users/@me/guilds/${DISCORD_GUILD_ID}/member`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (mRes.status === 404) throw new Error('Konto nie należy do serwera Discord LSC.');
-                if (!mRes.ok) throw new Error('Nie udało się pobrać danych członka z serwera Discord LSC.');
+                if (!mRes.ok) throw new Error('Nie udało się sprawdzić członkostwa na serwerze LSC.');
 
                 const mData = await mRes.json();
                 const userRoles = Array.isArray(mData.roles) ? mData.roles : [];
 
-                if (!userRoles.includes(LSC_AUTH_CONFIG.requiredRoleId)) {
-                    throw new Error(`Autoryzuj przez discord wymagana rola ${LSC_AUTH_CONFIG.requiredRoleLabel} aby zalogować się do strony.`);
+                if (!userRoles.includes(WORKER_ROLE_ID)) {
+                    throw new Error('Autoryzuj przez discord wymagana rola LOS SANTOS CUSTOMS aby zalogować się do strony.');
                 }
 
                 const rawNick = mData.nick || uData.global_name || uData.username;
                 const parsed = parseNick(rawNick);
 
                 const avatar = mData.avatar
-                    ? `https://cdn.discordapp.com/guilds/${LSC_AUTH_CONFIG.guildId}/users/${uData.id}/avatars/${mData.avatar}.png`
+                    ? `https://cdn.discordapp.com/guilds/${DISCORD_GUILD_ID}/users/${uData.id}/avatars/${mData.avatar}.png`
                     : uData.avatar
                         ? `https://cdn.discordapp.com/avatars/${uData.id}/${uData.avatar}.png`
                         : 'https://keshy-devs.github.io/Opinie-zarzad-LSC/logo.png';
