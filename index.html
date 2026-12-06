@@ -60,7 +60,7 @@
             height: 100%;
             pointer-events: none;
             z-index: 40;
-            will-change: transform;
+            contain: strict;
         }
 
         .holiday-wire {
@@ -81,7 +81,6 @@
             height: 14px;
             border-radius: 50%;
             margin-top: 6px;
-            will-change: opacity;
             animation: pulseGlow 2.8s infinite ease-in-out alternate;
         }
         .bulb::before {
@@ -124,7 +123,7 @@
         .hover-glass {
             position: relative;
             overflow: hidden;
-            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+            transition: background-color 0.14s ease, border-color 0.14s ease;
         }
         .hover-glass::after {
             content: '';
@@ -133,7 +132,7 @@
             background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.16s ease;
+            transition: opacity 0.14s ease;
         }
         .hover-glass:hover {
             border-color: rgba(255, 255, 255, 0.34);
@@ -152,9 +151,9 @@
             word-break: break-word;
         }
 
-        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        .fade-in { animation: fadeIn 0.18s ease-out forwards; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
+            from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
@@ -168,7 +167,7 @@
     <div id="lights-strip" class="holiday-wire" aria-hidden="true"></div>
 
     <!-- NAGŁÓWEK -->
-    <header class="sticky top-0 z-50 bg-rp-950 border-b border-rp-border">
+    <header class="sticky top-0 z-50 bg-rp-950/95 backdrop-blur-sm border-b border-rp-border">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
                 <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
@@ -423,50 +422,72 @@
         function initLights() {
             const bar = document.getElementById('lights-strip');
             const palette = ['b-gold', 'b-red', 'b-green', 'b-ice'];
-            const count = Math.max(12, Math.min(24, Math.floor(window.innerWidth / 72)));
-            bar.innerHTML = Array.from({ length: count }, (_, i) =>
-                `<span class="bulb ${palette[i % palette.length]}"></span>`
-            ).join('');
+            let timer = null;
+
+            const build = () => {
+                const count = Math.max(10, Math.min(20, Math.floor(window.innerWidth / 85)));
+                const frag = document.createDocumentFragment();
+                for (let i = 0; i < count; i++) {
+                    const span = document.createElement('span');
+                    span.className = `bulb ${palette[i % palette.length]}`;
+                    frag.appendChild(span);
+                }
+                bar.replaceChildren(frag);
+            };
+
+            build();
+            window.addEventListener('resize', () => {
+                clearTimeout(timer);
+                timer = setTimeout(build, 150);
+            }, { passive: true });
         }
 
         function initSnow() {
             const canvas = document.getElementById('snow-canvas');
             const ctx = canvas.getContext('2d', { alpha: true });
-            let w = canvas.width = window.innerWidth;
-            let h = canvas.height = window.innerHeight;
+            let w = window.innerWidth;
+            let h = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-            window.addEventListener('resize', () => {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
-            }, { passive: true });
+            const resize = () => {
+                w = window.innerWidth;
+                h = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            };
 
-            const flakes = Array.from({ length: 18 }, () => ({
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+
+            const count = w < 640 ? 10 : 16;
+            const flakes = Array.from({ length: count }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: Math.random() * 1.7 + 0.8,
-                speed: Math.random() * 0.5 + 0.25,
-                drift: (Math.random() - 0.5) * 0.22
+                r: Math.random() * 1.5 + 0.9,
+                speed: Math.random() * 0.45 + 0.25,
+                drift: (Math.random() - 0.5) * 0.2
             }));
 
             let lastTime = 0;
             function loop(now) {
-                if (!document.hidden && now - lastTime >= 36) {
+                if (!document.hidden && now - lastTime >= 33) {
                     lastTime = now;
                     ctx.clearRect(0, 0, w, h);
                     ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
-                    ctx.beginPath();
-                    for (const f of flakes) {
-                        ctx.moveTo(f.x, f.y);
-                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    }
-                    ctx.fill();
 
-                    for (const f of flakes) {
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+
                         f.y += f.speed;
                         f.x += f.drift;
-                        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-                        if (f.x > w) f.x = 0;
-                        if (f.x < 0) f.x = w;
+                        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+                        if (f.x > w + 4) f.x = -4;
+                        else if (f.x < -4) f.x = w + 4;
                     }
                 }
                 requestAnimationFrame(loop);
@@ -474,12 +495,12 @@
             requestAnimationFrame(loop);
         }
 
-        function renderIdeaRows() {
+        function renderIdeaRows(focusLast = false) {
             const box = document.getElementById('ideas-container');
             box.innerHTML = ideaRows.map((val, idx) => `
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-8 h-10 rounded-xl bg-rp-950 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0">${idx + 1}.</span>
-                    <input type="text" value="${escapeHtml(val)}" oninput="ideaRows[${idx}] = this.value" placeholder="Wpisz punkt..." class="w-full min-w-0 bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+                    <input type="text" data-idea-idx="${idx}" value="${escapeHtml(val)}" placeholder="Wpisz punkt..." class="idea-input w-full min-w-0 bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
                     ${ideaRows.length > 1 ? `
                         <button type="button" onclick="removeIdeaRow(${idx})" class="hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer">
                             <i class="fa-solid fa-trash-can text-xs"></i>
@@ -487,18 +508,28 @@
                     ` : ''}
                 </div>
             `).join('');
+
+            box.querySelectorAll('.idea-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const idx = Number(e.target.dataset.ideaIdx);
+                    ideaRows[idx] = e.target.value;
+                }, { passive: true });
+            });
+
+            if (focusLast) {
+                const inputs = box.querySelectorAll('.idea-input');
+                if (inputs.length) inputs[inputs.length - 1].focus();
+            }
         }
 
         function addIdeaRow() {
             ideaRows.push('');
-            renderIdeaRows();
-            const inputs = document.querySelectorAll('#ideas-container input');
-            if (inputs.length) inputs[inputs.length - 1].focus();
+            renderIdeaRows(true);
         }
 
         function removeIdeaRow(idx) {
             ideaRows.splice(idx, 1);
-            renderIdeaRows();
+            renderIdeaRows(false);
         }
 
         function parseNick(rawNick) {
