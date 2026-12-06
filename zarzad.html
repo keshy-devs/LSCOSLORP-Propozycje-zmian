@@ -7,6 +7,7 @@
     <title>LSC • Panel Zarządu | Oslo RP</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
@@ -55,7 +56,7 @@
             height: 100%;
             pointer-events: none;
             z-index: 40;
-            will-change: transform;
+            contain: strict;
         }
 
         .holiday-wire {
@@ -76,7 +77,6 @@
             height: 14px;
             border-radius: 50%;
             margin-top: 6px;
-            will-change: opacity;
             animation: pulseGlow 2.8s infinite ease-in-out alternate;
         }
         .bulb::before {
@@ -119,7 +119,7 @@
         .hover-glass {
             position: relative;
             overflow: hidden;
-            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+            transition: background-color 0.14s ease, border-color 0.14s ease;
         }
         .hover-glass::after {
             content: '';
@@ -128,7 +128,7 @@
             background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.16s ease;
+            transition: opacity 0.14s ease;
         }
         .hover-glass:hover {
             border-color: rgba(255, 255, 255, 0.34);
@@ -147,9 +147,9 @@
             word-break: break-word;
         }
 
-        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        .fade-in { animation: fadeIn 0.18s ease-out forwards; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
+            from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
@@ -162,8 +162,17 @@
     <!-- LAMPKI ŚWIĄTECZNE -->
     <div id="lights-strip" class="holiday-wire" aria-hidden="true"></div>
 
+    <!-- POWIADOMIENIE NA ŻYWO -->
+    <div id="live-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rp-box border-emerald-400/50 bg-rp-900/95 backdrop-blur-sm rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3 fade-in">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping flex-shrink-0"></span>
+        <div class="min-w-0">
+            <div id="live-toast-title" class="text-xs font-bold text-emerald-300 uppercase font-mono">Nowe zgłoszenie</div>
+            <div id="live-toast-msg" class="text-xs text-slate-200 truncate"></div>
+        </div>
+    </div>
+
     <!-- NAGŁÓWEK -->
-    <header class="sticky top-0 z-50 bg-rp-950 border-b border-rp-border">
+    <header class="sticky top-0 z-50 bg-rp-950/95 backdrop-blur-sm border-b border-rp-border">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
                 <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
@@ -177,7 +186,7 @@
                             <i class="fa-regular fa-snowflake"></i> ZARZĄD LSC
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">Przegląd ankiet mechaników • statusy i notatki zarządu</p>
+                    <p class="text-xs text-slate-400 truncate">Przegląd ankiet mechaników • podgląd na żywo</p>
                 </div>
             </div>
 
@@ -282,10 +291,14 @@
                         <span class="font-display slant-title font-bold text-sm sm:text-base text-white uppercase truncate">
                             PRZEGLĄD ANKIET MECHANIKÓW • DECYZJE I NOTATKI
                         </span>
+                        <span id="realtime-pill" class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 flex-shrink-0">
+                            <span id="realtime-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span id="realtime-label">ŁĄCZENIE...</span>
+                        </span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="search-input" oninput="renderDashboard()" placeholder="Szukaj mechanika lub treści..." class="w-48 sm:w-64 bg-rp-950 border border-rp-border rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
-                        <button type="button" onclick="fetchSurveys()" title="Odśwież" class="hover-glass px-3 py-1.5 rounded-xl bg-rp-950 border border-rp-border text-xs text-amber-300 cursor-pointer">
+                        <input type="text" id="search-input" placeholder="Szukaj mechanika lub treści..." class="w-48 sm:w-64 bg-rp-950 border border-rp-border rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="fetchSurveys()" title="Odśwież ręcznie" class="hover-glass px-3 py-1.5 rounded-xl bg-rp-950 border border-rp-border text-xs text-amber-300 cursor-pointer">
                             <i class="fa-solid fa-rotate"></i>
                         </button>
                     </div>
@@ -356,66 +369,216 @@
         let activeStatusTab = 'ALL';
         let selectedSurveyId = null;
         let currentShortAuthor = '[00] Zarząd';
+        let searchDebounce = null;
+        let toastTimer = null;
+        let sbClient = null;
+        let realtimeChannel = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             initLights();
             initSnow();
             updateTabStyles();
             verifyManagementRole();
+
+            const searchEl = document.getElementById('search-input');
+            searchEl.addEventListener('input', () => {
+                clearTimeout(searchDebounce);
+                searchDebounce = setTimeout(renderDashboard, 120);
+            }, { passive: true });
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (sbClient && realtimeChannel) {
+                sbClient.removeChannel(realtimeChannel);
+            }
         });
 
         function initLights() {
             const bar = document.getElementById('lights-strip');
             const palette = ['b-gold', 'b-red', 'b-green', 'b-ice'];
-            const count = Math.max(12, Math.min(24, Math.floor(window.innerWidth / 72)));
-            bar.innerHTML = Array.from({ length: count }, (_, i) =>
-                `<span class="bulb ${palette[i % palette.length]}"></span>`
-            ).join('');
+            let timer = null;
+
+            const build = () => {
+                const count = Math.max(10, Math.min(20, Math.floor(window.innerWidth / 85)));
+                const frag = document.createDocumentFragment();
+                for (let i = 0; i < count; i++) {
+                    const span = document.createElement('span');
+                    span.className = `bulb ${palette[i % palette.length]}`;
+                    frag.appendChild(span);
+                }
+                bar.replaceChildren(frag);
+            };
+
+            build();
+            window.addEventListener('resize', () => {
+                clearTimeout(timer);
+                timer = setTimeout(build, 150);
+            }, { passive: true });
         }
 
         function initSnow() {
             const canvas = document.getElementById('snow-canvas');
             const ctx = canvas.getContext('2d', { alpha: true });
-            let w = canvas.width = window.innerWidth;
-            let h = canvas.height = window.innerHeight;
+            let w = window.innerWidth;
+            let h = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-            window.addEventListener('resize', () => {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
-            }, { passive: true });
+            const resize = () => {
+                w = window.innerWidth;
+                h = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            };
 
-            const flakes = Array.from({ length: 18 }, () => ({
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+
+            const count = w < 640 ? 10 : 16;
+            const flakes = Array.from({ length: count }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: Math.random() * 1.7 + 0.8,
-                speed: Math.random() * 0.5 + 0.25,
-                drift: (Math.random() - 0.5) * 0.22
+                r: Math.random() * 1.5 + 0.9,
+                speed: Math.random() * 0.45 + 0.25,
+                drift: (Math.random() - 0.5) * 0.2
             }));
 
             let lastTime = 0;
             function loop(now) {
-                if (!document.hidden && now - lastTime >= 36) {
+                if (!document.hidden && now - lastTime >= 33) {
                     lastTime = now;
                     ctx.clearRect(0, 0, w, h);
                     ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
-                    ctx.beginPath();
-                    for (const f of flakes) {
-                        ctx.moveTo(f.x, f.y);
-                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    }
-                    ctx.fill();
 
-                    for (const f of flakes) {
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+
                         f.y += f.speed;
                         f.x += f.drift;
-                        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-                        if (f.x > w) f.x = 0;
-                        if (f.x < 0) f.x = w;
+                        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+                        if (f.x > w + 4) f.x = -4;
+                        else if (f.x < -4) f.x = w + 4;
                     }
                 }
                 requestAnimationFrame(loop);
             }
             requestAnimationFrame(loop);
+        }
+
+        function setRealtimeIndicator(state) {
+            const pill = document.getElementById('realtime-pill');
+            const dot = document.getElementById('realtime-dot');
+            const label = document.getElementById('realtime-label');
+            if (!pill || !dot || !label) return;
+
+            if (state === 'SUBSCRIBED') {
+                pill.className = 'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 flex-shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                label.textContent = 'LIVE';
+            } else if (state === 'CONNECTING') {
+                pill.className = 'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 flex-shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+                label.textContent = 'ŁĄCZENIE...';
+            } else {
+                pill.className = 'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/35 flex-shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                label.textContent = 'OFFLINE';
+            }
+        }
+
+        function showLiveToast(title, msg) {
+            const toast = document.getElementById('live-toast');
+            document.getElementById('live-toast-title').textContent = title;
+            document.getElementById('live-toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4500);
+        }
+
+        function initSupabaseRealtime() {
+            if (!window.supabase || !window.supabase.createClient) {
+                setRealtimeIndicator('OFFLINE');
+                return;
+            }
+
+            if (!sbClient) {
+                sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                    realtime: {
+                        params: { eventsPerSecond: 10 }
+                    }
+                });
+            }
+
+            if (realtimeChannel) {
+                sbClient.removeChannel(realtimeChannel);
+            }
+
+            setRealtimeIndicator('CONNECTING');
+
+            realtimeChannel = sbClient
+                .channel('lsc-start-surveys-live')
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'lsc_start_surveys' },
+                    (payload) => handleRealtimeEvent(payload)
+                )
+                .subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        setRealtimeIndicator('SUBSCRIBED');
+                    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                        setRealtimeIndicator('OFFLINE');
+                    }
+                });
+        }
+
+        function handleRealtimeEvent(payload) {
+            const eventType = payload.eventType;
+
+            if (eventType === 'INSERT' && payload.new) {
+                const exists = allSurveys.some(s => s.id === payload.new.id);
+                if (!exists) {
+                    allSurveys.unshift(payload.new);
+                    updateCounts();
+                    renderDashboard(true);
+                    showLiveToast(
+                        'Nowa ankieta na żywo',
+                        `[${payload.new.badge || 'MECH'}] ${payload.new.full_name || 'Mechanik'}`
+                    );
+                }
+            } else if (eventType === 'UPDATE' && payload.new) {
+                const idx = allSurveys.findIndex(s => s.id === payload.new.id);
+                if (idx !== -1) {
+                    const prev = allSurveys[idx];
+                    allSurveys[idx] = { ...prev, ...payload.new };
+                    updateCounts();
+                    renderDashboard(true);
+
+                    if (prev.status !== payload.new.status) {
+                        showLiveToast(
+                            'Zmiana statusu',
+                            `[${payload.new.badge}] ${payload.new.full_name} → ${payload.new.status}`
+                        );
+                    }
+                }
+            } else if (eventType === 'DELETE' && payload.old) {
+                const oldId = payload.old.id;
+                const beforeLen = allSurveys.length;
+                allSurveys = allSurveys.filter(s => s.id !== oldId);
+                if (allSurveys.length !== beforeLen) {
+                    if (selectedSurveyId === oldId) {
+                        selectedSurveyId = null;
+                    }
+                    updateCounts();
+                    renderDashboard(true);
+                }
+            }
         }
 
         function formatShortAuthor(rawNick) {
@@ -515,7 +678,8 @@
                 document.getElementById('nav-badge').textContent = `[${parsed.badge}]`;
                 document.getElementById('nav-name').textContent = parsed.fullName;
 
-                fetchSurveys();
+                await fetchSurveys();
+                initSupabaseRealtime();
             } catch (err) {
                 sessionStorage.removeItem('lsc_oauth_token');
                 showLoginGate(err.message);
@@ -552,9 +716,14 @@
 
         function updateCounts() {
             document.getElementById('count-ALL').textContent = allSurveys.length;
+            const counts = { 'NOWY': 0, 'DO OBGADANIA': 0, 'ZATWIERDZONE': 0, 'ODRZUCONE / BAK': 0 };
+            for (let i = 0; i < allSurveys.length; i++) {
+                const st = allSurveys[i].status;
+                if (counts[st] !== undefined) counts[st]++;
+            }
             STATUS_LIST.forEach(st => {
                 const el = document.getElementById(`count-${st}`);
-                if (el) el.textContent = allSurveys.filter(s => s.status === st).length;
+                if (el) el.textContent = counts[st];
             });
         }
 
@@ -680,10 +849,20 @@
             return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
-        function renderDashboard() {
+        function renderDashboard(preserveNoteDraft = false) {
             const q = document.getElementById('search-input').value.trim().toLowerCase();
             const sidebar = document.getElementById('surveys-sidebar');
             const detail = document.getElementById('survey-detail-panel');
+
+            let savedDraft = '';
+            let wasFocused = false;
+            if (preserveNoteDraft && selectedSurveyId) {
+                const activeInput = document.getElementById(`note-input-${selectedSurveyId}`);
+                if (activeInput) {
+                    savedDraft = activeInput.value;
+                    wasFocused = document.activeElement === activeInput;
+                }
+            }
 
             const filtered = allSurveys.filter(item => {
                 if (activeStatusTab !== 'ALL' && item.status !== activeStatusTab) return false;
@@ -709,6 +888,8 @@
 
             if (!filtered.some(x => x.id === selectedSurveyId)) {
                 selectedSurveyId = filtered[0].id;
+                savedDraft = '';
+                wasFocused = false;
             }
 
             sidebar.innerHTML = filtered.map(item => {
@@ -842,6 +1023,17 @@
                     </div>
                 </div>
             `;
+
+            if (savedDraft) {
+                const restoredInput = document.getElementById(`note-input-${item.id}`);
+                if (restoredInput) {
+                    restoredInput.value = savedDraft;
+                    if (wasFocused) {
+                        restoredInput.focus();
+                        restoredInput.setSelectionRange(savedDraft.length, savedDraft.length);
+                    }
+                }
+            }
         }
     </script>
 </body>
