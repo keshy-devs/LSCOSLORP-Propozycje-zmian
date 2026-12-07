@@ -46,9 +46,7 @@
             background-color: #070a12;
             color: #f8fafc;
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.14), transparent 52%),
-                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.08), transparent 45%),
-                radial-gradient(circle at 85% 25%, rgba(251, 191, 36, 0.08), transparent 45%),
+                radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.12), transparent 50%),
                 linear-gradient(180deg, #070a12 0%, #0b101d 100%);
             overflow-x: hidden;
         }
@@ -61,6 +59,7 @@
             pointer-events: none;
             z-index: 40;
             contain: strict;
+            will-change: transform;
         }
 
         .holiday-wire {
@@ -81,7 +80,7 @@
             height: 14px;
             border-radius: 50%;
             margin-top: 6px;
-            animation: pulseGlow 2.8s infinite ease-in-out alternate;
+            animation: pulseGlow 3.2s infinite ease-in-out alternate;
         }
         .bulb::before {
             content: '';
@@ -93,10 +92,10 @@
             background: #334155;
             border-radius: 1px;
         }
-        .b-gold { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.55); animation-delay: 0s; }
-        .b-red { background: #f43f5e; box-shadow: 0 0 6px rgba(244, 63, 94, 0.55); animation-delay: 0.7s; }
-        .b-green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.55); animation-delay: 1.4s; }
-        .b-ice { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.55); animation-delay: 2.1s; }
+        .b-gold { background: #fbbf24; animation-delay: 0s; }
+        .b-red { background: #f43f5e; animation-delay: 0.8s; }
+        .b-green { background: #34d399; animation-delay: 1.6s; }
+        .b-ice { background: #38bdf8; animation-delay: 2.4s; }
 
         @keyframes pulseGlow {
             0% { opacity: 0.45; }
@@ -106,13 +105,11 @@
         .rp-box {
             background-color: #0d1322;
             border: 1px solid #27385c;
-            box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.9);
         }
 
         .festive-card {
             background: linear-gradient(180deg, #10182b 0%, #0c1220 100%);
             border: 1px solid #2c3f66;
-            box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(251, 191, 36, 0.08);
         }
 
         .festive-ribbon {
@@ -121,24 +118,10 @@
         }
 
         .hover-glass {
-            position: relative;
-            overflow: hidden;
-            transition: background-color 0.14s ease, border-color 0.14s ease;
-        }
-        .hover-glass::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(125deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.14s ease;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
         }
         .hover-glass:hover {
-            border-color: rgba(255, 255, 255, 0.34);
-        }
-        .hover-glass:hover::after {
-            opacity: 1;
+            border-color: rgba(255, 255, 255, 0.32);
         }
 
         .slant-title {
@@ -151,9 +134,9 @@
             word-break: break-word;
         }
 
-        .fade-in { animation: fadeIn 0.18s ease-out forwards; }
+        .fade-in { animation: fadeIn 0.14s ease-out forwards; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
+            from { opacity: 0; transform: translateY(3px); }
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
@@ -167,7 +150,7 @@
     <div id="lights-strip" class="holiday-wire" aria-hidden="true"></div>
 
     <!-- NAGŁÓWEK -->
-    <header class="sticky top-0 z-50 bg-rp-950/95 backdrop-blur-sm border-b border-rp-border">
+    <header class="sticky top-0 z-50 bg-rp-950/95 border-b border-rp-border">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 min-w-0">
                 <div class="w-11 h-11 rounded-xl border border-amber-400/50 bg-rp-900 overflow-hidden flex items-center justify-center flex-shrink-0">
@@ -227,11 +210,11 @@
 
                 <div class="p-7 sm:p-9 text-center">
                     <div class="relative w-24 h-24 mx-auto mb-6">
-                        <div class="w-24 h-24 rounded-2xl bg-rp-950 border-2 border-amber-400/50 overflow-hidden flex items-center justify-center shadow-lg">
+                        <div class="w-24 h-24 rounded-2xl bg-rp-950 border-2 border-amber-400/50 overflow-hidden flex items-center justify-center">
                             <img src="logolsc.png" alt="Los Santos Customs" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
                             <i class="fa-solid fa-wrench text-amber-400 text-3xl hidden"></i>
                         </div>
-                        <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-discord text-white flex items-center justify-center text-sm border-2 border-rp-900 shadow">
+                        <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-discord text-white flex items-center justify-center text-sm border-2 border-rp-900">
                             <i class="fa-brands fa-discord"></i>
                         </span>
                     </div>
@@ -367,7 +350,7 @@
                         <span id="vision-char-count" class="font-mono text-[11px] text-slate-400">0 znaków</span>
                     </div>
 
-                    <textarea id="input-vision" rows="7" required minlength="4" placeholder="Masz tu sporo miejsca — napisz na luzie, co ma się zmienić, jak to widzisz na co dzień i co jest najważniejsze..." class="w-full bg-rp-950 border border-rp-border rounded-xl p-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition resize-y leading-relaxed wrap-any"></textarea>
+                    <textarea id="input-vision" rows="7" required minlength="4" placeholder="Masz tu sporo miejsca — napisz na luzie, co ma się zmienić, jak to widzisz na co dzień i co jest najważniejsze..." class="w-full bg-rp-950 border border-rp-border rounded-xl p-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-y leading-relaxed wrap-any"></textarea>
 
                     <!-- Szybkie bloki dopisywane do pola szerszej wypowiedzi -->
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -402,14 +385,14 @@
                         <label for="input-discord-add" class="block text-xs font-bold uppercase tracking-wider text-indigo-300">
                             Co nowego wprowadzić na Discordzie LSC?
                         </label>
-                        <textarea id="input-discord-add" rows="4" placeholder="Np. nowe kanały, role, lepsze ogłoszenia, poradniki albo inne rzeczy na Discordzie..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400 transition resize-y leading-relaxed wrap-any"></textarea>
+                        <textarea id="input-discord-add" rows="4" placeholder="Np. nowe kanały, role, lepsze ogłoszenia, poradniki albo inne rzeczy na Discordzie..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400 resize-y leading-relaxed wrap-any"></textarea>
                     </div>
 
                     <div class="space-y-2">
                         <label for="input-discord-change" class="block text-xs font-bold uppercase tracking-wider text-rose-300">
                             Co zmienić lub poprawić na obecnym Discordzie LSC?
                         </label>
-                        <textarea id="input-discord-change" rows="4" placeholder="Np. co jest nieczytelne, zbędne albo działa słabo na serwerze Discord..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 transition resize-y leading-relaxed wrap-any"></textarea>
+                        <textarea id="input-discord-change" rows="4" placeholder="Np. co jest nieczytelne, zbędne albo działa słabo na serwerze Discord..." class="w-full bg-rp-900 border border-rp-border rounded-xl p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-y leading-relaxed wrap-any"></textarea>
                     </div>
                 </div>
 
@@ -446,6 +429,7 @@
 
         let ideaRows = [{ title: '', note: '' }];
         let workerSession = null;
+        let counterTimer = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             initLights();
@@ -461,7 +445,7 @@
             let timer = null;
 
             const build = () => {
-                const count = Math.max(10, Math.min(20, Math.floor(window.innerWidth / 85)));
+                const count = Math.max(8, Math.min(16, Math.floor(window.innerWidth / 100)));
                 const frag = document.createDocumentFragment();
                 for (let i = 0; i < count; i++) {
                     const span = document.createElement('span');
@@ -474,7 +458,7 @@
             build();
             window.addEventListener('resize', () => {
                 clearTimeout(timer);
-                timer = setTimeout(build, 150);
+                timer = setTimeout(build, 180);
             }, { passive: true });
         }
 
@@ -483,12 +467,12 @@
             const ctx = canvas.getContext('2d', { alpha: true });
             let w = window.innerWidth;
             let h = window.innerHeight;
-            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
             const resize = () => {
                 w = window.innerWidth;
                 h = window.innerHeight;
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
                 canvas.width = Math.floor(w * dpr);
                 canvas.height = Math.floor(h * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -497,27 +481,26 @@
             resize();
             window.addEventListener('resize', resize, { passive: true });
 
-            const count = w < 640 ? 10 : 16;
+            const count = w < 640 ? 6 : 10;
             const flakes = Array.from({ length: count }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: Math.random() * 1.5 + 0.9,
-                speed: Math.random() * 0.45 + 0.25,
-                drift: (Math.random() - 0.5) * 0.2
+                r: Math.random() * 1.4 + 0.8,
+                speed: Math.random() * 0.4 + 0.2,
+                drift: (Math.random() - 0.5) * 0.18
             }));
 
             let lastTime = 0;
             function loop(now) {
-                if (!document.hidden && now - lastTime >= 33) {
+                if (!document.hidden && window.scrollY < 1600 && now - lastTime >= 45) {
                     lastTime = now;
                     ctx.clearRect(0, 0, w, h);
-                    ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
-
+                    ctx.fillStyle = 'rgba(248, 250, 252, 0.45)';
+                    ctx.beginPath();
                     for (let i = 0; i < flakes.length; i++) {
                         const f = flakes[i];
-                        ctx.beginPath();
+                        ctx.moveTo(f.x + f.r, f.y);
                         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                        ctx.fill();
 
                         f.y += f.speed;
                         f.x += f.drift;
@@ -525,6 +508,7 @@
                         if (f.x > w + 4) f.x = -4;
                         else if (f.x < -4) f.x = w + 4;
                     }
+                    ctx.fill();
                 }
                 requestAnimationFrame(loop);
             }
@@ -536,12 +520,16 @@
             const counter = document.getElementById('vision-char-count');
             if (!textarea || !counter) return;
 
+            let timer = null;
             const updateCount = () => {
                 const len = textarea.value.length;
                 counter.textContent = `${len} ${len === 1 ? 'znak' : (len % 10 >= 2 && len % 10 <= 4 && (len % 100 < 10 || len % 100 >= 20)) ? 'znaki' : 'znaków'}`;
             };
 
-            textarea.addEventListener('input', updateCount, { passive: true });
+            textarea.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(updateCount, 80);
+            }, { passive: true });
             updateCount();
         }
 
@@ -555,52 +543,73 @@
             textarea.focus();
         }
 
-        function updateIdeasCounterBadge() {
-            const badge = document.getElementById('ideas-counter-badge');
-            if (!badge) return;
-            const filledCount = ideaRows.filter(r => (r.title || '').trim() || (r.note || '').trim()).length;
-            badge.textContent = filledCount > 0 ? `${filledCount} wypełnionych / ${ideaRows.length}` : `${ideaRows.length} pkt`;
+        function scheduleIdeasCounterUpdate() {
+            clearTimeout(counterTimer);
+            counterTimer = setTimeout(() => {
+                const badge = document.getElementById('ideas-counter-badge');
+                if (!badge) return;
+                const filledCount = ideaRows.filter(r => (r.title || '').trim() || (r.note || '').trim()).length;
+                badge.textContent = filledCount > 0 ? `${filledCount} wypełnionych / ${ideaRows.length}` : `${ideaRows.length} pkt`;
+            }, 90);
         }
 
         function renderIdeaRows(focusLast = false) {
             const box = document.getElementById('ideas-container');
-            box.innerHTML = ideaRows.map((row, idx) => `
-                <div class="bg-rp-950/90 border border-rp-border rounded-xl p-3 space-y-2.5 min-w-0">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-8 h-10 rounded-xl bg-rp-900 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0">${idx + 1}.</span>
+            const frag = document.createDocumentFragment();
 
-                        <input type="text" data-idea-idx="${idx}" value="${escapeHtml(row.title)}" placeholder="Główny punkt / propozycja..." class="idea-title w-full min-w-0 bg-rp-900 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+            ideaRows.forEach((row, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-rp-950/90 border border-rp-border rounded-xl p-3 space-y-2.5 min-w-0';
 
-                        ${ideaRows.length > 1 ? `
-                            <button type="button" onclick="removeIdeaRow(${idx})" title="Usuń punkt" class="hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        ` : ''}
-                    </div>
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center gap-2 min-w-0';
 
-                    <div class="pl-0 sm:pl-10">
-                        <input type="text" data-idea-idx="${idx}" value="${escapeHtml(row.note)}" placeholder="Krótki dopisek / dlaczego warto (opcjonalnie)..." class="idea-note w-full min-w-0 bg-rp-900/60 border border-rp-border/70 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition">
-                    </div>
-                </div>
-            `).join('');
+                const numBadge = document.createElement('span');
+                numBadge.className = 'w-8 h-10 rounded-xl bg-rp-900 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0';
+                numBadge.textContent = `${idx + 1}.`;
 
-            box.querySelectorAll('.idea-title').forEach(inp => {
-                inp.addEventListener('input', (e) => {
-                    const idx = Number(e.target.dataset.ideaIdx);
+                const titleInput = document.createElement('input');
+                titleInput.type = 'text';
+                titleInput.value = row.title || '';
+                titleInput.placeholder = 'Główny punkt / propozycja...';
+                titleInput.className = 'idea-title w-full min-w-0 bg-rp-900 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400';
+                titleInput.addEventListener('input', (e) => {
                     ideaRows[idx].title = e.target.value;
-                    updateIdeasCounterBadge();
+                    scheduleIdeasCounterUpdate();
                 }, { passive: true });
-            });
 
-            box.querySelectorAll('.idea-note').forEach(inp => {
-                inp.addEventListener('input', (e) => {
-                    const idx = Number(e.target.dataset.ideaIdx);
+                topRow.append(numBadge, titleInput);
+
+                if (ideaRows.length > 1) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.title = 'Usuń punkt';
+                    delBtn.className = 'hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer';
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+                    delBtn.addEventListener('click', () => removeIdeaRow(idx));
+                    topRow.appendChild(delBtn);
+                }
+
+                const noteWrap = document.createElement('div');
+                noteWrap.className = 'pl-0 sm:pl-10';
+
+                const noteInput = document.createElement('input');
+                noteInput.type = 'text';
+                noteInput.value = row.note || '';
+                noteInput.placeholder = 'Krótki dopisek / dlaczego warto (opcjonalnie)...';
+                noteInput.className = 'idea-note w-full min-w-0 bg-rp-900/60 border border-rp-border/70 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/70';
+                noteInput.addEventListener('input', (e) => {
                     ideaRows[idx].note = e.target.value;
-                    updateIdeasCounterBadge();
+                    scheduleIdeasCounterUpdate();
                 }, { passive: true });
+
+                noteWrap.appendChild(noteInput);
+                card.append(topRow, noteWrap);
+                frag.appendChild(card);
             });
 
-            updateIdeasCounterBadge();
+            box.replaceChildren(frag);
+            scheduleIdeasCounterUpdate();
 
             if (focusLast) {
                 const inputs = box.querySelectorAll('.idea-title');
