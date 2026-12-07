@@ -321,34 +321,90 @@
 
             <!-- CAŁA ANKIETA NA JEDNEJ STRONIE + DISCORD LSC NA SAMYM DOLE -->
             <form id="view-form" onsubmit="submitSurvey(event)" class="rp-box rounded-2xl p-6 sm:p-7 space-y-7 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rp-border pb-4">
-                    <div>
-                        <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
-                            Co byś zmienił albo dodał w LSC?
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                            Wypisz swoje punkty, rozwiń temat i na samym dole dopisz propozycje na Discord LSC.
-                        </p>
+
+                <!-- ROZBUDOWANA STREFA 1: NAGŁÓWEK + SZYBKIE PODPOWIEDZI + PRZYCISK + DODAJ PUNKT -->
+                <div class="space-y-4 border-b border-rp-border pb-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <div class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                                <span>WARSZTAT &amp; ORGANIZACJA LSC</span>
+                            </div>
+                            <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
+                                Co byś zmienił albo dodał w LSC?
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400">
+                                Wypisz swoje punkty, rozwiń temat i na samym dole dopisz propozycje na Discord LSC.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 flex-shrink-0">
+                            <span id="ideas-counter-badge" class="hidden sm:inline-flex items-center font-mono text-[11px] font-bold px-2.5 py-2 rounded-xl bg-rp-950 border border-rp-border text-slate-300">
+                                1 pkt
+                            </span>
+                            <button type="button" onclick="addIdeaRow()" class="hover-glass px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Dodaj punkt
+                            </button>
+                        </div>
                     </div>
-                    <button type="button" onclick="addIdeaRow()" class="hover-glass px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                        <i class="fa-solid fa-plus"></i> Dodaj punkt
-                    </button>
+
+                    <!-- Szybkie szablony tematów do kliknięcia -->
+                    <div class="bg-rp-950/80 border border-rp-border/80 rounded-xl p-3 flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-400"></i> Szybkie tematy:
+                        </span>
+                        <button type="button" onclick="quickAddIdea('Warsztat', 'Poprawa organizacji stanowisk i sprzętu na warsztacie')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] text-slate-200 cursor-pointer transition">
+                            + Stanowiska i sprzęt
+                        </button>
+                        <button type="button" onclick="quickAddIdea('Premie/Cennik', 'Zmiana zasad premii, rozliczeń lub cennika usług')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] text-slate-200 cursor-pointer transition">
+                            + Premie i cennik
+                        </button>
+                        <button type="button" onclick="quickAddIdea('Ekipa/Zasady', 'Lepsze zgranie zmian, szkolenia lub doprecyzowanie regulaminu')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] text-slate-200 cursor-pointer transition">
+                            + Zmiany i regulamin
+                        </button>
+                        <button type="button" onclick="quickAddIdea('Inne', '')" class="hover-glass px-2.5 py-1 rounded-lg bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-[11px] text-amber-200 font-semibold cursor-pointer transition">
+                            + Własny punkt
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Punkty -->
+                <!-- ROZBUDOWANA STREFA 2: TWOJE PUNKTY -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Twoje punkty
+                        </label>
+                        <span class="text-[11px] text-slate-400">Krótki tytuł + opcjonalny dopisek</span>
+                    </div>
+                    <div id="ideas-container" class="space-y-3"></div>
+                </div>
+
+                <!-- ROZBUDOWANA STREFA 3: WYPISZ SIĘ SZERZEJ -->
                 <div class="space-y-2.5">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
-                        Twoje punkty
-                    </label>
-                    <div id="ideas-container" class="space-y-2.5"></div>
-                </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="input-vision" class="block text-xs font-bold uppercase tracking-wider text-sky-300">
+                            Wypisz się szerzej — co myślisz i co warto ogarnąć? *
+                        </label>
+                        <span id="vision-char-count" class="font-mono text-[11px] text-slate-400">0 znaków</span>
+                    </div>
 
-                <!-- Duże pole do wypisania -->
-                <div class="space-y-2">
-                    <label for="input-vision" class="block text-xs font-bold uppercase tracking-wider text-sky-300">
-                        Wypisz się szerzej — co myślisz i co warto ogarnąć? *
-                    </label>
                     <textarea id="input-vision" rows="7" required minlength="4" placeholder="Masz tu sporo miejsca — napisz na luzie, co ma się zmienić, jak to widzisz na co dzień i co jest najważniejsze..." class="w-full bg-rp-950 border border-rp-border rounded-xl p-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition resize-y leading-relaxed wrap-any"></textarea>
+
+                    <!-- Szybkie bloki dopisywane do pola szerszej wypowiedzi -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] text-slate-500 mr-1">Wstaw nagłówek:</span>
+                            <button type="button" onclick="appendVisionSnippet('Co działa dobrze:\n- ')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-[11px] text-emerald-300 cursor-pointer">
+                                + Co działa dobrze
+                            </button>
+                            <button type="button" onclick="appendVisionSnippet('Co wymaga poprawy:\n- ')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-[11px] text-rose-300 cursor-pointer">
+                                + Co wymaga poprawy
+                            </button>
+                            <button type="button" onclick="appendVisionSnippet('Pomysł na przyszłość:\n- ')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-950 border border-rp-border text-[11px] text-sky-300 cursor-pointer">
+                                + Pomysł na przyszłość
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- SEKCJA NA SAMYM DOLE: PROPOZYCJE DO DISCORD LSC -->
@@ -409,12 +465,16 @@
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
 
-        let ideaRows = [''];
+        const IDEA_CATEGORIES = ['Ogólne', 'Warsztat', 'Premie/Cennik', 'Ekipa/Zasady', 'Inne'];
+
+        // Każdy element przechowuje: { category, title, note }
+        let ideaRows = [{ category: 'Ogólne', title: '', note: '' }];
         let workerSession = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             initLights();
             initSnow();
+            initVisionCounter();
             renderIdeaRows();
             verifyDiscordSession();
         });
@@ -495,41 +555,125 @@
             requestAnimationFrame(loop);
         }
 
+        function initVisionCounter() {
+            const textarea = document.getElementById('input-vision');
+            const counter = document.getElementById('vision-char-count');
+            if (!textarea || !counter) return;
+
+            const updateCount = () => {
+                const len = textarea.value.length;
+                counter.textContent = `${len} ${len === 1 ? 'znak' : (len % 10 >= 2 && len % 10 <= 4 && (len % 100 < 10 || len % 100 >= 20)) ? 'znaki' : 'znaków'}`;
+            };
+
+            textarea.addEventListener('input', updateCount, { passive: true });
+            updateCount();
+        }
+
+        function appendVisionSnippet(snippet) {
+            const textarea = document.getElementById('input-vision');
+            if (!textarea) return;
+            const current = textarea.value;
+            const prefix = current && !current.endsWith('\n') ? '\n\n' : '';
+            textarea.value = `${current}${prefix}${snippet}`;
+            textarea.dispatchEvent(new Event('input'));
+            textarea.focus();
+        }
+
+        function updateIdeasCounterBadge() {
+            const badge = document.getElementById('ideas-counter-badge');
+            if (!badge) return;
+            const filledCount = ideaRows.filter(r => (r.title || '').trim() || (r.note || '').trim()).length;
+            badge.textContent = filledCount > 0 ? `${filledCount} wypełnionych / ${ideaRows.length}` : `${ideaRows.length} ${ideaRows.length === 1 ? 'pkt' : 'pkt'}`;
+        }
+
         function renderIdeaRows(focusLast = false) {
             const box = document.getElementById('ideas-container');
-            box.innerHTML = ideaRows.map((val, idx) => `
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-10 rounded-xl bg-rp-950 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0">${idx + 1}.</span>
-                    <input type="text" data-idea-idx="${idx}" value="${escapeHtml(val)}" placeholder="Wpisz punkt..." class="idea-input w-full min-w-0 bg-rp-950 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
-                    ${ideaRows.length > 1 ? `
-                        <button type="button" onclick="removeIdeaRow(${idx})" class="hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    ` : ''}
+            box.innerHTML = ideaRows.map((row, idx) => `
+                <div class="bg-rp-950/90 border border-rp-border rounded-xl p-3 space-y-2.5 min-w-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 h-10 rounded-xl bg-rp-900 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0">${idx + 1}.</span>
+
+                        <select data-idea-idx="${idx}" class="idea-category h-10 bg-rp-900 border border-rp-border rounded-xl px-2.5 text-xs font-semibold text-amber-200 focus:outline-none focus:border-amber-400 cursor-pointer flex-shrink-0">
+                            ${IDEA_CATEGORIES.map(cat => `<option value="${escapeHtml(cat)}" ${row.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+                        </select>
+
+                        <input type="text" data-idea-idx="${idx}" value="${escapeHtml(row.title)}" placeholder="Główny punkt / propozycja..." class="idea-title w-full min-w-0 bg-rp-900 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+
+                        ${ideaRows.length > 1 ? `
+                            <button type="button" onclick="removeIdeaRow(${idx})" title="Usuń punkt" class="hover-glass w-10 h-10 rounded-xl bg-rose-950 text-rose-300 border border-rose-500/35 flex items-center justify-center flex-shrink-0 cursor-pointer">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="pl-0 sm:pl-10">
+                        <input type="text" data-idea-idx="${idx}" value="${escapeHtml(row.note)}" placeholder="Krótki dopisek / dlaczego warto (opcjonalnie)..." class="idea-note w-full min-w-0 bg-rp-900/60 border border-rp-border/70 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition">
+                    </div>
                 </div>
             `).join('');
 
-            box.querySelectorAll('.idea-input').forEach(inp => {
+            box.querySelectorAll('.idea-category').forEach(sel => {
+                sel.addEventListener('change', (e) => {
+                    const idx = Number(e.target.dataset.ideaIdx);
+                    ideaRows[idx].category = e.target.value;
+                    updateIdeasCounterBadge();
+                });
+            });
+
+            box.querySelectorAll('.idea-title').forEach(inp => {
                 inp.addEventListener('input', (e) => {
                     const idx = Number(e.target.dataset.ideaIdx);
-                    ideaRows[idx] = e.target.value;
+                    ideaRows[idx].title = e.target.value;
+                    updateIdeasCounterBadge();
                 }, { passive: true });
             });
 
+            box.querySelectorAll('.idea-note').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const idx = Number(e.target.dataset.ideaIdx);
+                    ideaRows[idx].note = e.target.value;
+                    updateIdeasCounterBadge();
+                }, { passive: true });
+            });
+
+            updateIdeasCounterBadge();
+
             if (focusLast) {
-                const inputs = box.querySelectorAll('.idea-input');
+                const inputs = box.querySelectorAll('.idea-title');
                 if (inputs.length) inputs[inputs.length - 1].focus();
             }
         }
 
         function addIdeaRow() {
-            ideaRows.push('');
+            ideaRows.push({ category: 'Ogólne', title: '', note: '' });
+            renderIdeaRows(true);
+        }
+
+        function quickAddIdea(category, title) {
+            const emptyIdx = ideaRows.findIndex(r => !(r.title || '').trim() && !(r.note || '').trim());
+            if (emptyIdx !== -1) {
+                ideaRows[emptyIdx] = { category, title, note: ideaRows[emptyIdx].note || '' };
+            } else {
+                ideaRows.push({ category, title, note: '' });
+            }
             renderIdeaRows(true);
         }
 
         function removeIdeaRow(idx) {
             ideaRows.splice(idx, 1);
             renderIdeaRows(false);
+        }
+
+        function formatIdeaForPayload(row) {
+            const title = (row.title || '').trim();
+            const note = (row.note || '').trim();
+            const cat = (row.category || '').trim();
+            if (!title && !note) return '';
+
+            const prefix = cat && cat !== 'Ogólne' ? `[${cat}] ` : '';
+            const mainText = title || note;
+            const suffix = title && note ? ` — ${note}` : '';
+            return `${prefix}${mainText}${suffix}`;
         }
 
         function parseNick(rawNick) {
@@ -670,7 +814,7 @@
             e.preventDefault();
             if (!workerSession) return;
 
-            const points = ideaRows.map(x => x.trim()).filter(Boolean);
+            const points = ideaRows.map(formatIdeaForPayload).filter(Boolean);
             const visionText = document.getElementById('input-vision').value.trim();
             const dcAdd = document.getElementById('input-discord-add').value.trim();
             const dcChange = document.getElementById('input-discord-change').value.trim();
@@ -727,10 +871,11 @@
                 return;
             }
 
-            ideaRows = [''];
+            ideaRows = [{ category: 'Ogólne', title: '', note: '' }];
             document.getElementById('input-vision').value = '';
             document.getElementById('input-discord-add').value = '';
             document.getElementById('input-discord-change').value = '';
+            document.getElementById('input-vision').dispatchEvent(new Event('input'));
             renderIdeaRows();
 
             btn.disabled = false;
