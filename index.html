@@ -322,53 +322,32 @@
             <!-- CAŁA ANKIETA NA JEDNEJ STRONIE + DISCORD LSC NA SAMYM DOLE -->
             <form id="view-form" onsubmit="submitSurvey(event)" class="rp-box rounded-2xl p-6 sm:p-7 space-y-7 min-w-0">
 
-                <!-- ROZBUDOWANA STREFA 1: NAGŁÓWEK + SZYBKIE PODPOWIEDZI + PRZYCISK + DODAJ PUNKT -->
-                <div class="space-y-4 border-b border-rp-border pb-5">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="space-y-1 min-w-0">
-                            <div class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                                <i class="fa-solid fa-screwdriver-wrench"></i>
-                                <span>WARSZTAT &amp; ORGANIZACJA LSC</span>
-                            </div>
-                            <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
-                                Co byś zmienił albo dodał w LSC?
-                            </h2>
-                            <p class="text-xs sm:text-sm text-slate-400">
-                                Wypisz swoje punkty, rozwiń temat i na samym dole dopisz propozycje na Discord LSC.
-                            </p>
+                <!-- NAGŁÓWEK + PRZYCISK + DODAJ PUNKT -->
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-rp-border pb-5">
+                    <div class="space-y-1 min-w-0">
+                        <div class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                            <span>WARSZTAT &amp; ORGANIZACJA LSC</span>
                         </div>
-
-                        <div class="flex items-center gap-2.5 flex-shrink-0">
-                            <span id="ideas-counter-badge" class="hidden sm:inline-flex items-center font-mono text-[11px] font-bold px-2.5 py-2 rounded-xl bg-rp-950 border border-rp-border text-slate-300">
-                                1 pkt
-                            </span>
-                            <button type="button" onclick="addIdeaRow()" class="hover-glass px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Dodaj punkt
-                            </button>
-                        </div>
+                        <h2 class="font-display slant-title text-xl sm:text-2xl font-bold text-white uppercase">
+                            Co byś zmienił albo dodał w LSC?
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Wypisz swoje punkty, rozwiń temat i na samym dole dopisz propozycje na Discord LSC.
+                        </p>
                     </div>
 
-                    <!-- Szybkie szablony tematów do kliknięcia -->
-                    <div class="bg-rp-950/80 border border-rp-border/80 rounded-xl p-3 flex flex-wrap items-center gap-2">
-                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bolt text-amber-400"></i> Szybkie tematy:
+                    <div class="flex items-center gap-2.5 flex-shrink-0">
+                        <span id="ideas-counter-badge" class="hidden sm:inline-flex items-center font-mono text-[11px] font-bold px-2.5 py-2 rounded-xl bg-rp-950 border border-rp-border text-slate-300">
+                            1 pkt
                         </span>
-                        <button type="button" onclick="quickAddIdea('Warsztat', 'Poprawa organizacji stanowisk i sprzętu na warsztacie')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] text-slate-200 cursor-pointer transition">
-                            + Stanowiska i sprzęt
-                        </button>
-                        <button type="button" onclick="quickAddIdea('Premie/Cennik', 'Zmiana zasad premii, rozliczeń lub cennika usług')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] text-slate-200 cursor-pointer transition">
-                            + Premie i cennik
-                        </button>
-                        <button type="button" onclick="quickAddIdea('Ekipa/Zasady', 'Lepsze zgranie zmian, szkolenia lub doprecyzowanie regulaminu')" class="hover-glass px-2.5 py-1 rounded-lg bg-rp-850 hover:bg-rp-800 border border-rp-border text-[11px] text-slate-200 cursor-pointer transition">
-                            + Zmiany i regulamin
-                        </button>
-                        <button type="button" onclick="quickAddIdea('Inne', '')" class="hover-glass px-2.5 py-1 rounded-lg bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-[11px] text-amber-200 font-semibold cursor-pointer transition">
-                            + Własny punkt
+                        <button type="button" onclick="addIdeaRow()" class="hover-glass px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Dodaj punkt
                         </button>
                     </div>
                 </div>
 
-                <!-- ROZBUDOWANA STREFA 2: TWOJE PUNKTY -->
+                <!-- TWOJE PUNKTY -->
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
@@ -379,7 +358,7 @@
                     <div id="ideas-container" class="space-y-3"></div>
                 </div>
 
-                <!-- ROZBUDOWANA STREFA 3: WYPISZ SIĘ SZERZEJ -->
+                <!-- WYPISZ SIĘ SZERZEJ -->
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label for="input-vision" class="block text-xs font-bold uppercase tracking-wider text-sky-300">
@@ -465,10 +444,7 @@
         const SUPABASE_URL = 'https://mqjwnqdcsbnhcptxddyx.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_YxqAyLmm8W3V6eowiczDPg_0UAWsY5-';
 
-        const IDEA_CATEGORIES = ['Ogólne', 'Warsztat', 'Premie/Cennik', 'Ekipa/Zasady', 'Inne'];
-
-        // Każdy element przechowuje: { category, title, note }
-        let ideaRows = [{ category: 'Ogólne', title: '', note: '' }];
+        let ideaRows = [{ title: '', note: '' }];
         let workerSession = null;
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -583,7 +559,7 @@
             const badge = document.getElementById('ideas-counter-badge');
             if (!badge) return;
             const filledCount = ideaRows.filter(r => (r.title || '').trim() || (r.note || '').trim()).length;
-            badge.textContent = filledCount > 0 ? `${filledCount} wypełnionych / ${ideaRows.length}` : `${ideaRows.length} ${ideaRows.length === 1 ? 'pkt' : 'pkt'}`;
+            badge.textContent = filledCount > 0 ? `${filledCount} wypełnionych / ${ideaRows.length}` : `${ideaRows.length} pkt`;
         }
 
         function renderIdeaRows(focusLast = false) {
@@ -592,10 +568,6 @@
                 <div class="bg-rp-950/90 border border-rp-border rounded-xl p-3 space-y-2.5 min-w-0">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="w-8 h-10 rounded-xl bg-rp-900 border border-rp-border font-mono text-xs text-amber-300 flex items-center justify-center flex-shrink-0">${idx + 1}.</span>
-
-                        <select data-idea-idx="${idx}" class="idea-category h-10 bg-rp-900 border border-rp-border rounded-xl px-2.5 text-xs font-semibold text-amber-200 focus:outline-none focus:border-amber-400 cursor-pointer flex-shrink-0">
-                            ${IDEA_CATEGORIES.map(cat => `<option value="${escapeHtml(cat)}" ${row.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
-                        </select>
 
                         <input type="text" data-idea-idx="${idx}" value="${escapeHtml(row.title)}" placeholder="Główny punkt / propozycja..." class="idea-title w-full min-w-0 bg-rp-900 border border-rp-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
 
@@ -611,14 +583,6 @@
                     </div>
                 </div>
             `).join('');
-
-            box.querySelectorAll('.idea-category').forEach(sel => {
-                sel.addEventListener('change', (e) => {
-                    const idx = Number(e.target.dataset.ideaIdx);
-                    ideaRows[idx].category = e.target.value;
-                    updateIdeasCounterBadge();
-                });
-            });
 
             box.querySelectorAll('.idea-title').forEach(inp => {
                 inp.addEventListener('input', (e) => {
@@ -645,17 +609,7 @@
         }
 
         function addIdeaRow() {
-            ideaRows.push({ category: 'Ogólne', title: '', note: '' });
-            renderIdeaRows(true);
-        }
-
-        function quickAddIdea(category, title) {
-            const emptyIdx = ideaRows.findIndex(r => !(r.title || '').trim() && !(r.note || '').trim());
-            if (emptyIdx !== -1) {
-                ideaRows[emptyIdx] = { category, title, note: ideaRows[emptyIdx].note || '' };
-            } else {
-                ideaRows.push({ category, title, note: '' });
-            }
+            ideaRows.push({ title: '', note: '' });
             renderIdeaRows(true);
         }
 
@@ -667,13 +621,10 @@
         function formatIdeaForPayload(row) {
             const title = (row.title || '').trim();
             const note = (row.note || '').trim();
-            const cat = (row.category || '').trim();
             if (!title && !note) return '';
-
-            const prefix = cat && cat !== 'Ogólne' ? `[${cat}] ` : '';
             const mainText = title || note;
             const suffix = title && note ? ` — ${note}` : '';
-            return `${prefix}${mainText}${suffix}`;
+            return `${mainText}${suffix}`;
         }
 
         function parseNick(rawNick) {
@@ -871,7 +822,7 @@
                 return;
             }
 
-            ideaRows = [{ category: 'Ogólne', title: '', note: '' }];
+            ideaRows = [{ title: '', note: '' }];
             document.getElementById('input-vision').value = '';
             document.getElementById('input-discord-add').value = '';
             document.getElementById('input-discord-change').value = '';
